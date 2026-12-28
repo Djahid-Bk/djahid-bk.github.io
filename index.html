@@ -84,7 +84,7 @@ th{font-weight:600;background:#f6f7ff}
 @keyframes in{from{opacity:0;transform:translateX(26px)}}
 
 .how ol{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,32px);margin-top:clamp(40px,5vw,76px)}
-.how li{counter-increment:n;display:block;border:0;padding:0}.how li::before{content:none}.how li>div{border-radius:20px;overflow:hidden}.how svg{display:block;width:100%;height:auto}
+.how li{counter-increment:n;display:block;border:0;padding:0}.how li::before{content:none}.how li>div{border-radius:20px;overflow:hidden}.how li>div{height:clamp(130px,11vw,170px);display:grid;place-items:center}.how svg{display:block;height:88%;width:auto;max-width:100%}
 .s1{background:var(--blue)}.s2{background:var(--ink)}.s3{background:var(--sun)}
 .how li p{display:grid;width:100%;grid-template-columns:44px 1fr;font-size:clamp(19px,1.5vw,23px);line-height:1.35;margin-top:22px;max-width:30ch}
 .how li p::before{content:counter(n);font:600 34px/.85 "Funnel Display",sans-serif;color:var(--blue)}
@@ -131,7 +131,7 @@ details{border-top:1px solid #b9bff0}details:last-child{border-bottom:1px solid 
 summary{list-style:none;cursor:pointer;padding:24px 0;font:600 clamp(22px,2vw,30px)/1.2 "Funnel Display",sans-serif;letter-spacing:-.02em;display:flex;justify-content:space-between;gap:24px}
 summary::-webkit-details-marker{display:none}summary::after{content:"";width:18px;height:18px;flex:none;border-radius:4px;background:var(--blue);transition:rotate .3s,background .3s;margin-top:5px}
 details[open] summary::after{rotate:45deg;background:var(--pink)}details p{max-width:62ch;padding:0 0 28px}
-@media(max-width:860px){.more,.ask{grid-template-columns:minmax(0,1fr)}.how ol{grid-template-columns:minmax(0,1fr);gap:44px}.cmp tr,.cmp th,.cmp td{height:54px}.mess span{padding:5px 7px}.ask canvas{position:static;height:270px;order:-1}}
+@media(max-width:860px){.more,.ask{grid-template-columns:minmax(0,1fr)}.how ol{grid-template-columns:minmax(0,1fr);gap:20px}.how li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:center}.how li>div{height:96px;border-radius:14px}.how li p{margin:0;grid-template-columns:28px 1fr;font-size:18px}.how li p::before{font-size:28px}.cmp tr,.cmp th,.cmp td{height:54px}.mess span{padding:5px 7px}.ask canvas{position:static;height:270px;order:-1}}
 .pay{background:var(--sun)}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:56px clamp(40px,6vw,100px);margin-top:clamp(40px,5vw,76px)}
 .ways h3{font-size:clamp(27px,2.800vw,42px)}.ways p{margin-top:14px;max-width:44ch}
