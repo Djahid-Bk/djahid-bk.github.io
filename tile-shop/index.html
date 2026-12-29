@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiln Lane Tiles (sample website)</title>
+<meta name="description" content="Sample website for a made-up tile workshop. Turn the tiles, plan a wall and see how many boxes it needs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17322d;--soft:#4b645d;--plaster:#e6ede8;--white:#fbfdfb;--glaze:#0f6b57;--a:#0f6b57;--b:#f2ead0;--c:#e8a317;--t:120px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 18px/1.55 Gabarito,system-ui,sans-serif;color:var(--ink);background:var(--plaster)}
+h1,h2,h3,p{margin:0}
+h1{font-weight:800;font-size:clamp(2.5rem,4.6vw,4.1rem);line-height:1;letter-spacing:-.025em;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(2rem,3.4vw,3rem);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h3{font-weight:700;font-size:1.3rem;line-height:1.25}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.note{background:var(--ink);color:var(--white);text-align:center;font-size:.95rem;padding:.5rem 1rem}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem clamp(1.25rem,5vw,4.5rem);background:var(--white)}
+.brand{font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.01em}
+.bar nav{display:flex;gap:1.6rem}
+.bar nav a{text-decoration:none;font-weight:500}
+.bar nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+.hero{position:relative;height:calc(var(--t)*5);overflow:hidden;background:var(--a)}
+#wall{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+#wall g.tile{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.panel{position:absolute;left:var(--t);top:var(--t);width:calc(var(--t)*5);height:calc(var(--t)*3);background:var(--white);padding:2rem 2.2rem;display:flex;flex-direction:column;justify-content:space-between}
+.panel p{font-size:1.15rem;max-width:34ch;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{font:700 1.05rem Gabarito,system-ui,sans-serif;border:0;background:var(--ink);color:var(--white);padding:.85rem 1.35rem;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--glaze)}
+.btn.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.quiet:hover{background:var(--plaster)}
+.wrap{max-width:1240px;margin:auto;padding:clamp(4rem,8vw,7rem) clamp(1.25rem,5vw,4.5rem)}
+.plan{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.plan h2{margin-bottom:.7rem}
+.plan .lead{color:var(--soft);margin-bottom:1.8rem;max-width:44ch}
+fieldset{border:0;padding:0;margin:0 0 1.5rem}
+legend,.lab{font-weight:700;padding:0;margin-bottom:.55rem;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:.7rem}
+.opts label{position:relative;cursor:pointer;display:block}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.opts svg{display:block;width:72px;height:72px;border-radius:3px}
+.opts .pill{display:block;padding:.55rem .95rem;background:var(--white);border-radius:4px;font-weight:500}
+.opts input:checked+*{box-shadow:0 0 0 3px var(--plaster),0 0 0 6px var(--ink)}
+.opts input:focus-visible+*{outline:3px solid var(--c);outline-offset:7px}
+.sw{display:flex;border-radius:3px;overflow:hidden}
+.sw i{width:26px;height:44px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+input[type=range]{width:100%;accent-color:var(--glaze);height:28px;margin:0}
+.lab output{float:right;font-weight:500}
+.room{background:#d3ddd6;border-radius:4px;overflow:hidden}
+.room svg{display:block;width:100%;height:auto}
+.sum{background:var(--white);display:grid;grid-template-columns:1fr auto;gap:.3rem 1.5rem;align-items:end;padding:1.5rem 1.7rem}
+.sum strong{font-size:clamp(2.2rem,4vw,3.2rem);line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sum p{color:var(--soft);max-width:42ch}
+.band{background:var(--white)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,4vw,3.5rem);list-style:none;padding:0;margin:2.6rem 0 0;counter-reset:s}
+.steps li{counter-increment:s}
+.steps li:before{content:counter(s);display:grid;place-items:center;width:52px;height:52px;background:var(--a);color:#fff;font-weight:800;font-size:1.4rem;border-radius:3px;margin-bottom:1.1rem}
+.steps p{color:var(--soft);margin-top:.35rem}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:start}
+.ask dl{margin:1.6rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.45rem 1.5rem}
+.ask dt{font-weight:700}.ask dd{margin:0;color:var(--soft)}
+form .f{margin-bottom:1rem}
+form input,form textarea{width:100%;font:400 1.05rem Gabarito,system-ui,sans-serif;color:var(--ink);padding:.8rem .9rem;border:2px solid #b7c6bd;border-radius:4px;background:var(--white)}
+form textarea{min-height:120px;resize:vertical}
+#sent{margin-top:1rem;font-weight:500;min-height:1.6em}
+footer{background:var(--ink);color:var(--white);padding:2rem clamp(1.25rem,5vw,4.5rem);display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
+@media(min-width:901px){.bar,.wrap,footer{padding-left:var(--t);padding-right:var(--t)}.wrap{max-width:1560px;margin:0}}
+@media(max-width:900px){.plan,.ask{grid-template-columns:1fr}.plan>*{min-width:0}}
+@media(max-width:760px){
+ :root{--t:78px}.bar nav a:nth-child(2){display:none}
+ .hero{height:auto;overflow:visible;background:var(--white)}#wall{position:relative;height:calc(var(--t)*4);display:block}
+ .panel{position:static;width:auto;height:auto;gap:1.2rem;padding:1.8rem 1.25rem 2.2rem}
+ .steps{grid-template-columns:1fr}.steps li{display:grid;grid-template-columns:52px 1fr;column-gap:1rem}.steps li:before{grid-row:1/3}
+ .sum{grid-template-columns:1fr}.opts svg{width:62px;height:62px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#wall g.tile{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="p0" viewBox="0 0 100 100"><path fill="var(--a)" d="M0 0h100v100H0z"/><g fill="none" stroke="var(--b)" stroke-width="17"><circle r="50"/><circle cx="100" cy="100" r="50"/></g><g fill="var(--c)"><circle r="21"/><circle cx="100" cy="100" r="21"/></g></symbol>
+<symbol id="p1" viewBox="0 0 100 100"><path fill="var(--b)" d="M0 0h100v100H0z"/><path fill="var(--a)" d="M0 100C0 40 40 0 100 0 100 60 60 100 0 100z"/><path d="M12 88 72 28" stroke="var(--b)" stroke-width="6"/><circle cx="17" cy="17" r="10" fill="var(--c)"/><circle cx="83" cy="83" r="10" fill="var(--c)"/></symbol>
+<symbol id="p2" viewBox="0 0 100 100"><path fill="var(--a)" d="M0 0h100v100H0z"/><path fill="var(--b)" d="m50 6 13 13h18v18l13 13-13 13v18H63L50 94 37 81H19V63L6 50l13-13V19h18z"/><path fill="var(--a)" d="m50 25 25 25-25 25-25-25z"/><path fill="var(--c)" d="m50 38 12 12-12 12-12-12zM0 0h20L0 20zM100 0v20L80 0zM100 100H80l20-20zM0 100V80l20 20z"/></symbol>
+<symbol id="p3" viewBox="0 0 100 100"><path fill="var(--b)" d="M0 0h100v100H0z"/><path fill="var(--a)" d="M0 0h100L0 100z"/><path fill="var(--c)" d="M100 100V50L50 100z"/></symbol>
+</defs></svg>
+
+<p class="note">Sample website. Kiln Lane Tiles is a made-up business, so nothing here is for sale.</p>
+<header class="bar"><a class="brand" href="#top">Kiln Lane Tiles</a><nav aria-label="Main"><a href="#plan">Plan a wall</a><a href="#order">Ordering</a><a href="#ask">Ask us</a></nav></header>
+
+<main id="top">
+<section class="hero">
+<svg id="wall" aria-hidden="true"></svg>
+<div class="panel"><h1>Every tile turns. So does the pattern.</h1><p>Handmade wall tiles for kitchens and bathrooms. Press any tile to turn it.</p><div class="row"><a class="btn" href="#plan">Plan your wall</a><button class="btn quiet" id="mix" type="button">Shuffle the tiles</button></div></div>
+</section>
+
+<section class="wrap plan" id="plan">
+<div>
+<h2>See your wall before you order</h2><p class="lead">Choose a tile and set the size of your wall. The number of boxes and the price change as you go.</p>
+<form id="opts" onsubmit="return false">
+<fieldset><legend>Tile</legend><div class="opts" id="pats"></div></fieldset>
+<fieldset><legend>Glaze</legend><div class="opts" id="cols"></div></fieldset>
+<fieldset><legend>Tile size</legend><div class="opts" id="sizes"></div></fieldset>
+<div class="nums"><label><span class="lab">Width <output id="wo"></output></span><input type="range" id="w" min="100" max="400" step="10" value="240"></label>
+<label><span class="lab">Height <output id="ho"></output></span><input type="range" id="h" min="40" max="240" step="10" value="120"></label></div>
+</form>
+</div>
+<div><div class="room"><svg id="room" viewBox="0 0 440 300" role="img" aria-label="Your wall drawn to scale above a kitchen worktop"></svg></div>
+<div class="sum" aria-live="polite"><div><h3 id="boxes"></h3><p id="detail"></p></div><strong id="price"></strong></div></div>
+</section>
+
+<section class="band" id="order"><div class="wrap"><h2>From sample to finished wall</h2>
+<ol class="steps"><li><h3>Try a sample</h3><p>We post one tile in your glaze, so you can see it in your own light.</p></li><li><h3>We make your tiles</h3><p>Each order is pressed, glazed and fired for you. Allow four weeks.</p></li><li><h3>Delivered with spares</h3><p>Every order includes 10% extra for cuts and corners.</p></li></ol></div></section>
+
+<section class="wrap ask" id="ask"><div><h2>Not sure what will fit?</h2><p style="margin-top:.8rem;max-width:44ch">Tell us about the room and send your measurements. We'll check the numbers before you pay for anything.</p>
+<dl><dt>Workshop</dt><dd>Tuesday to Saturday, 9:00 to 17:00</dd><dt>Visits</dt><dd>Free, please book first</dd><dt>Reply</dt><dd>Within one working day</dd></dl></div>
+<form id="msg"><div class="f"><label class="lab" for="n">Your name</label><input id="n" required autocomplete="off"></div><div class="f"><label class="lab" for="m">About your room</label><textarea id="m" required></textarea></div><button class="btn">Send question</button><p id="sent" role="status"></p></form></section>
+</main>
+<footer><span>Kiln Lane Tiles</span><span>Sample website with a made-up business and example prices</span></footer>
+
+<script>
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pats=[['Arches',(x,y)=>(x+y)%2*90],['Leaves',(x,y)=>(x%2?90:0)+(y%2?(x%2?90:270):0)],['Stars',()=>0],['Sails',(x,y)=>[0,90,270,180][x%2+y%2*2]]];
+const cols=[['Bottle green','#0f6b57','#f2ead0','#e8a317'],['Cobalt','#1f45a8','#eef1ea','#ef6a4b'],['Brick','#b23a26','#f7e6cf','#1d4c4f'],['Aubergine','#4b2350','#f4dfe0','#df9b2d']];
+const sizes=[[10,50,45],[15,24,43],[20,12,35]];
+const S={p:0,c:0,z:1};
+$('#pats').innerHTML=pats.map((p,i)=>`<label><input type="radio" name="p" value="${i}" aria-label="${p[0]}" ${i?'':'checked'}><svg><use href="#p${i}" width="100%" height="100%"/></svg></label>`).join('');
+$('#cols').innerHTML=cols.map((c,i)=>`<label><input type="radio" name="c" value="${i}" aria-label="${c[0]}" ${i?'':'checked'}><span class="sw"><i style="background:${c[1]}"></i><i style="background:${c[2]}"></i><i style="background:${c[3]}"></i></span></label>`).join('');
+$('#sizes').innerHTML=sizes.map((z,i)=>`<label><input type="radio" name="z" value="${i}" ${i==1?'checked':''}><span class="pill">${z[0]} cm</span></label>`).join('');
+const turn=new Map();
+function tile(x,y,s,r,cls){const g=document.createElementNS(NS,'g'),u=document.createElementNS(NS,'use');u.setAttribute('href','#p'+S.p);const o=s>50?.5:.12;u.setAttribute('x',-s/2-o);u.setAttribute('y',-s/2-o);u.setAttribute('width',s+2*o);u.setAttribute('height',s+2*o);
+ g.style.transform=`translate(${x*s+s/2}px,${y*s+s/2}px) rotate(${r}deg)`;if(cls)g.setAttribute('class',cls);g.append(u);return g}
+function wall(){const w=$('#wall'),s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')),W=w.clientWidth,H=w.clientHeight;w.replaceChildren();
+ for(let y=0;y<H/s;y++)for(let x=0;x<W/s;x++){const k=x+','+y,g=tile(x,y,s,pats[S.p][1](x,y)+(turn.get(k)||0),'tile');g.dataset.k=k;g._=[x,y,s];w.append(g)}}
+function place(g){const[x,y,s]=g._;g.style.transform=`translate(${x*s+s/2}px,${y*s+s/2}px) rotate(${pats[S.p][1](x,y)+(turn.get(g.dataset.k)||0)}deg)`}
+$('#wall').addEventListener('click',e=>{const g=e.target.closest('.tile');if(!g)return;turn.set(g.dataset.k,(turn.get(g.dataset.k)||0)+90);place(g)});
+$('#mix').onclick=()=>document.querySelectorAll('#wall .tile').forEach(g=>{turn.set(g.dataset.k,(turn.get(g.dataset.k)||0)+90*Math.floor(Math.random()*4));setTimeout(()=>place(g),calm?0:g._[0]*35)});
+function room(){const W=+$('#w').value,H=+$('#h').value,[z,box,cost]=sizes[S.z],r=$('#room');$('#wo').textContent=(W/100).toFixed(1)+' m';$('#ho').textContent=(H/100).toFixed(1)+' m';
+ const x0=(440-W)/2,y0=250-H,nx=Math.ceil(W/z),ny=Math.ceil(H/z);
+ r.innerHTML=`<defs><clipPath id="cl"><path d="M0 0h${W}v${H}H0z"/></clipPath></defs><path fill="#d3ddd6" d="M0 0h440v300H0z"/><g id="tl" clip-path="url(#cl)" transform="translate(${x0} ${y0})"></g><path fill="#17322d" d="M0 250h440v7H0z"/><path fill="#fbfdfb" d="M0 257h440v43H0z"/><path stroke="#c4d0c8" stroke-width="1.5" d="M110 257v43M220 257v43M330 257v43"/><g fill="none" stroke="#17322d" stroke-width="5" stroke-linecap="round"><path d="M220 249v-31q0-13 13-13t13 13v5"/><path d="M220 238h-9"/></g>`;
+ const g=r.querySelector('#tl');for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)g.append(tile(x,y,z,pats[S.p][1](x,y)));
+ const n=nx*ny,all=Math.ceil(n*1.1),b=Math.ceil(all/box);$('#boxes').textContent=b+(b>1?' boxes':' box');$('#detail').textContent=`${n} tiles on the wall and at least 10% spare, with ${box} tiles in a box.`;$('#price').textContent='€'+(b*cost).toLocaleString('en')}
+function paint(){const c=cols[S.c],d=document.documentElement.style;d.setProperty('--a',c[1]);d.setProperty('--b',c[2]);d.setProperty('--c',c[3])}
+$('#opts').addEventListener('input',e=>{const n=e.target.name;if(n){S[n]=+e.target.value;if(n=='c')paint();if(n=='p')wall()}room()});
+$('#msg').addEventListener('submit',e=>{e.preventDefault();$('#sent').textContent='This is a sample website, so your question was not sent anywhere.'});
+let last=0;new ResizeObserver(()=>{const w=$('#wall').clientWidth;if(w!==last){last=w;wall()}}).observe($('#wall'));
+paint();wall();room();
+</script>
+</body>
+</html>
