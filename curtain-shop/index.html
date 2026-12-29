@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemline Yard Curtains (sample website)</title>
+<meta name="description" content="Sample website for a made-up curtain maker. Pull the curtains, change the time of day and price a pair for your window.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Gloock&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a1836;--soft:#64536f;--sky:#dcebf5;--white:#fff;--berry:#a51d4d;--pad:clamp(1.25rem,6vw,6rem)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:400 18px/1.55 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--white)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(3.1rem,8.2vw,7.2rem)}h2{font-size:clamp(2.3rem,4.6vw,4rem)}h3{font-size:1.25rem;font-weight:700}
+a{color:inherit}:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+.note{background:var(--ink);color:#fff;text-align:center;font-size:.95rem;padding:.5rem 1rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem var(--pad)}
+.brand{font:400 1.45rem Gloock,Georgia,serif;text-decoration:none}.bar nav{display:flex;gap:1.6rem}.bar nav a{font-weight:500;text-decoration:none}.bar nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+.hero{position:relative;height:clamp(560px,calc(100svh - 104px),900px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.view,.cloth{position:absolute;inset:0;width:100%;height:100%}.cloth{pointer-events:none}
+.view svg{position:absolute;bottom:0;width:100%;height:46%}
+.stars{position:absolute;inset:0 0 45%;opacity:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff 99%,#0000),radial-gradient(1px 1px at 70% 60%,#fff 99%,#0000),radial-gradient(2px 2px at 45% 80%,#fff 99%,#0000),radial-gradient(1px 1px at 88% 15%,#fff 99%,#0000),radial-gradient(1.5px 1.5px at 8% 75%,#fff 99%,#0000);background-size:260px 210px}
+.sun{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%}
+.words{position:absolute;inset:0 0 118px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4rem;padding:0 16%;transition:color .3s}
+.words p{font-size:1.25rem;max-width:32ch}
+.btn{font:700 1.05rem Figtree,system-ui,sans-serif;border:0;background:var(--ink);color:#fff;padding:.9rem 1.5rem;border-radius:99px;cursor:pointer;text-decoration:none;display:inline-block}.btn:hover{background:var(--berry)}
+.pole{position:absolute;left:-10px;right:-10px;top:20px;height:16px;background:linear-gradient(#f0d28d,#b98a35 45%,#6d4b14);box-shadow:0 5px 9px #0004;z-index:2}
+.dials{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);touch-action:auto;display:flex;gap:1.8rem;background:#fff;padding:.85rem 1.7rem;border-radius:99px;box-shadow:0 10px 30px #2a183638;width:min(620px,calc(100% - 2rem))}
+.dials label{flex:1;font-weight:700;font-size:1rem}.dials span{display:flex;justify-content:space-between}.dials output{font-weight:500}
+input[type=range]{width:100%;accent-color:var(--berry);height:24px;margin:0;display:block}
+.sec{padding:clamp(4rem,9vw,8rem) var(--pad)}
+.plan{display:grid;grid-template-columns:7fr 5fr;gap:clamp(2rem,5vw,5rem);background:var(--sky);align-items:start}
+.look{position:sticky;top:1.5rem}
+.room{position:relative;aspect-ratio:10/9;overflow:hidden;background:#f3eff6;border-radius:6px 6px 0 0}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:9%;background:#b89a86}.room .skirt{position:absolute;left:0;right:0;bottom:9%;height:3%;background:#fff}
+.win{position:absolute;border:7px solid #fff;box-shadow:0 0 0 2px #cbbfd4;overflow:hidden;isolation:isolate}.win:before,.win:after{content:"";position:absolute;background:#fff;z-index:1}.win:before{left:50%;top:0;bottom:0;width:6px;margin-left:-3px}.win:after{top:38%;left:0;right:0;height:6px}
+.rod{position:absolute;height:7px;border-radius:9px;background:linear-gradient(#f0d28d,#8b6120)}
+.dark{position:absolute;inset:0;background:#0b0720;pointer-events:none;mix-blend-mode:multiply}
+.tot{background:#fff;padding:1.4rem 1.7rem;display:grid;grid-template-columns:1fr auto;gap:.4rem 1.5rem;align-items:end;border-radius:0 0 6px 6px}.tot strong{font:400 clamp(2.4rem,4vw,3.4rem)/1 Gloock,Georgia,serif}.tot p{color:var(--soft)}
+.plan h2{margin-bottom:1.8rem}fieldset{border:0;margin:0 0 1.5rem;padding:0}legend{font-weight:700;padding:0;margin-bottom:.5rem}
+.opts{display:flex;flex-wrap:wrap;gap:.65rem}.opts label{position:relative}.opts input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.opts canvas{display:block;width:70px;height:88px;border-radius:4px}.opts .pill{display:block;background:#fff;padding:.5rem 1rem;border-radius:99px;font-weight:500}
+.opts input:checked+*{box-shadow:0 0 0 3px var(--sky),0 0 0 6px var(--ink)}.opts input:focus-visible+*{outline:3px solid var(--berry);outline-offset:7px}
+.size{display:block;font-weight:700;margin-bottom:1rem}.size span{display:flex;justify-content:space-between}.size output{font-weight:500}
+.tape{display:grid;grid-template-columns:5fr 7fr;gap:clamp(2rem,6vw,6rem);align-items:center}.tape svg{width:100%;max-width:440px}.tape dl{margin:1.8rem 0 0}.tape dt{font-weight:700;font-size:1.25rem;margin-top:1.2rem}.tape dd{margin:.2rem 0 0;color:var(--soft);max-width:52ch}
+.sw{background:var(--ink);color:#fff}.line{display:flex;gap:clamp(.8rem,2.5vw,2rem);margin:2.6rem 0 2.2rem;border-top:3px solid #cda24b;overflow-x:auto;padding:0 .4rem 1rem}
+.peg{flex:1 0 130px;max-width:210px;background:none;border:0;padding:0;color:inherit;font:500 1rem Figtree,system-ui,sans-serif;cursor:pointer;text-align:left;transform-origin:50% 0;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}.peg canvas{display:block;width:100%;aspect-ratio:4/5;margin-bottom:.7rem;clip-path:polygon(0 0,100% 0,100% 97%,95% 100%,90% 97%,85% 100%,80% 97%,75% 100%,70% 97%,65% 100%,60% 97%,55% 100%,50% 97%,45% 100%,40% 97%,35% 100%,30% 97%,25% 100%,20% 97%,15% 100%,10% 97%,5% 100%,0 97%)}
+.peg:hover{transform:rotate(2deg)}.peg[aria-pressed=true]{transform:translateY(22px)}.peg b{display:block}
+.ask{display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:end}.ask label{font-weight:700}.ask input{display:block;width:100%;margin-top:.35rem;font:400 1.05rem Figtree,system-ui,sans-serif;padding:.85rem 1rem;border:0;border-radius:6px;color:var(--ink)}.sw .btn{background:#fff;color:var(--ink)}.sw .btn:hover{background:#ffd3e0}#sent{min-height:1.6em;margin-top:1rem}
+.sw :focus-visible{outline-color:#ffd3e0}
+footer{padding:1.8rem var(--pad);display:flex;flex-wrap:wrap;gap:.4rem 2rem;justify-content:space-between;color:var(--soft)}
+@media(max-width:900px){.plan,.tape{grid-template-columns:minmax(0,1fr)}.look{position:static}.ask{grid-template-columns:1fr}.ask .btn{justify-self:start}}
+@media(max-width:600px){.bar{gap:.8rem}.bar nav{gap:1rem}.bar nav a,.brand{white-space:nowrap;font-size:1rem}.brand{font-size:1.25rem}.bar nav a:nth-child(2){display:none}.words{padding:0 15%}h1{font-size:2.8rem}.words p{font-size:1.1rem}.dials{gap:1.2rem;padding:.7rem 1.4rem}.tot{grid-template-columns:1fr}.opts canvas{width:58px;height:74px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.peg{transition:none}}
+</style>
+</head>
+<body>
+<p class="note">Sample website. Hemline Yard is a made-up business, so nothing here is for sale.</p>
+<header class="bar"><a class="brand" href="#top">Hemline Yard</a><nav aria-label="Main"><a href="#plan">Price a pair</a><a href="#measure">Measuring</a><a href="#swatch">Free swatches</a></nav></header>
+<main id="top">
+<section class="hero" id="hero">
+<div class="view" aria-hidden="true"><div class="stars"></div><div class="sun"></div><svg viewBox="0 0 1440 400" preserveAspectRatio="none"><path class="h1" d="M0 190C220 60 420 90 640 170S1130 40 1440 150V400H0z"/><path class="h2" d="M0 290C260 190 480 280 760 250s430-90 680 10V400H0z"/><path class="h3" d="M0 360c300-70 620 10 900-20s360-20 540 0v60H0z"/></svg></div>
+<div class="words"><h1>Let the morning in.</h1><p>Curtains cut and sewn for your own window. Pull these ones to see how they move.</p><a class="btn" href="#plan">Price a pair</a></div>
+<canvas class="cloth" id="cloth" aria-hidden="true"></canvas><div class="pole"></div>
+<div class="dials"><label><span>Curtains <output id="oo"></output></span><input type="range" id="open" min="0" max="100" value="74"></label><label><span>Time <output id="to"></output></span><input type="range" id="time" min="6" max="22" step=".25" value="9"></label></div>
+</section>
+<section class="sec plan" id="plan">
+<div class="look"><div class="room" id="room"><div class="win" id="win"></div><div class="skirt"></div><div class="floor"></div><canvas class="cloth" id="mini" role="img" aria-label="Your curtains drawn to scale on your window"></canvas><div class="rod" id="rod"></div><div class="dark" id="dark"></div></div>
+<div class="tot" aria-live="polite"><div><h3 id="t1"></h3><p id="t2"></p></div><strong id="t3"></strong></div></div>
+<form id="opts" onsubmit="return false"><h2>Measure your window and see the pair</h2>
+<fieldset><legend>Fabric</legend><div class="opts" id="fab"></div></fieldset>
+<label class="size"><span>Window width <output id="wo"></output></span><input type="range" id="w" min="60" max="240" step="5" value="150"></label>
+<label class="size"><span>Window height <output id="ho"></output></span><input type="range" id="h" min="80" max="150" step="5" value="125"></label>
+<fieldset><legend>Length</legend><div class="opts" id="len"></div></fieldset>
+<fieldset><legend>Lining</legend><div class="opts" id="lin"></div></fieldset>
+<fieldset><legend>Show them</legend><div class="opts" id="sho"></div></fieldset></form>
+</section>
+<section class="sec tape" id="measure">
+<svg viewBox="0 0 440 420" role="img" aria-label="Window with the pole width and the drop marked"><path fill="#dcebf5" d="M95 95h250v200H95z"/><path fill="none" stroke="#2a1836" stroke-width="5" d="M95 95h250v200H95zM220 95v200M95 170h250"/><path stroke="#b98a35" stroke-width="11" stroke-linecap="round" d="M60 60h320"/><path fill="#a51d4d" d="M66 66h54c-8 100-2 190 4 290H66zM374 66h-54c8 100 2 190-4 290h58z"/><g stroke="#2a1836" stroke-width="3" fill="none"><path d="M60 26h320M60 16v20M380 16v20M416 66v290M406 66h20M406 356h20"/></g><g font-family="Figtree,sans-serif" font-weight="700" font-size="19" fill="#2a1836"><g><rect x="178" y="12" width="84" height="28" fill="#fff"/><text x="220" y="33" text-anchor="middle">Width</text></g><g transform="rotate(90 416 211)"><rect x="380" y="197" width="72" height="28" fill="#fff"/><text x="416" y="218" text-anchor="middle">Drop</text></g></g></svg>
+<div><h2>Two numbers are enough</h2><dl><dt>Width</dt><dd>Measure the pole, not the glass. No pole yet? Add 15% to the window so the curtains can clear it.</dd><dt>Drop</dt><dd>Measure from the pole down to where the curtains should end, at the sill or just above the floor.</dd><dt>Worried about getting it wrong?</dt><dd>Send us a photo with your numbers. We check every order before we cut the cloth.</dd></dl></div>
+</section>
+<section class="sec sw" id="swatch"><h2>Feel it before you choose</h2><p style="margin-top:1rem;max-width:48ch">Take up to three swatches from the line. They're free, and they arrive in an ordinary letter.</p>
+<div class="line" id="line"></div>
+<form class="ask" id="ask"><label>Your name<input required autocomplete="off"></label><label>Your room<input required autocomplete="off" placeholder="North-facing bedroom"></label><button class="btn" id="go">Ask for swatches</button></form><p id="sent" role="status"></p></section>
+</main>
+<footer><span>Hemline Yard Curtains</span><span>Sample website with a made-up business and example prices</span></footer>
+<script>
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,dpr=Math.min(devicePixelRatio||1,2),mix=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* Fabrics are drawn here, so there are no picture files to load */
+const leaf=(g,x,y,r,c,s=1)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(13,-15,0,-40);g.quadraticCurveTo(-13,-15,0,0);g.fill();g.restore()};
+const F=[
+ {n:'Regatta stripe',p:26,s:.35,d:g=>{g.fillStyle='#a51d4d';g.fillRect(0,0,256,256);g.fillStyle='#f3c9d3';for(const x of[20,148])g.fillRect(x,0,52,256);g.fillStyle='#e8a93a';for(const x of[92,220])g.fillRect(x,0,8,256)}},
+ {n:'Orchard sprig',p:34,s:.3,d:g=>{g.fillStyle='#f4e9b8';g.fillRect(0,0,256,256);for(const[x,y]of[[64,110],[192,238],[192,-18],[64,366]]){g.strokeStyle='#2f6b45';g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+14,y-50,x,y-100);g.stroke();for(let i=0;i<4;i++){leaf(g,x+5,y-18-i*21,.95,'#2f6b45',.85);leaf(g,x+5,y-26-i*21,-.95,'#6ba05a',.85)}g.fillStyle='#d9482b';for(const[a,b]of[[24,-8],[-22,-22],[0,-108]]){g.beginPath();g.arc(x+a,y+b,9,0,7);g.fill()}}}},
+ {n:'Harbour check',p:29,s:.3,d:g=>{g.fillStyle='#eef3f4';g.fillRect(0,0,256,256);g.globalAlpha=.5;g.fillStyle='#1d4f86';for(const p of[0,128]){g.fillRect(p,0,64,256);g.fillRect(0,p,256,64)}g.globalAlpha=.9;g.fillStyle='#e2642f';for(const p of[94,222]){g.fillRect(p,0,5,256);g.fillRect(0,p,256,5)}g.globalAlpha=1}},
+ {n:'Moss velvet',p:42,s:1,d:g=>{g.fillStyle='#4c6230';g.fillRect(0,0,256,256)}},
+ {n:'White voile',p:16,s:.1,a:.7,d:g=>{g.fillStyle='#f6f4fb';g.fillRect(0,0,256,256);g.fillStyle='#fff';for(let i=0;i<256;i+=16)g.fillRect(i,0,5,256)}}];
+for(const f of F){f.c=document.createElement('canvas');f.c.width=f.c.height=256;f.d(f.c.getContext('2d'))}
+const LIN=[['None',0,.95],['Cotton',7,.5],['Blackout',12,.02]];
+const S={f:0,l:1,len:1,show:1,open:.74,t:9,picked:new Set};
+
+/* Time of day */
+const K=[[6,'#f2b6a8','#fbe3c4',.55],[8,'#8cc4ea','#fdf0d2',.9],[13,'#5aaee6','#d8f0fb',1],[17.5,'#7db4dc','#fbd9a0',.9],[19.5,'#6b5a9c','#f58a5a',.5],[21,'#1d1b48','#54406f',.16],[22,'#0d0f2b','#23224b',.06]];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function day(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],k=clamp((t-a[0])/(b[0]-a[0]),0,1),c=n=>hex(a[n]).map((v,j)=>mix(v,hex(b[n])[j],k));return{top:c(1),low:c(2),lum:mix(a[3],b[3],k)}}
+const css=c=>`rgb(${c.map(Math.round)})`;
+
+/* A pair of curtains. Every row follows the pole on its own spring, slower towards the hem, so the hem swings after the hand. */
+const VS='attribute vec3 p;attribute vec3 n;attribute vec3 q;uniform vec2 r;varying vec3 N,Q;void main(){N=n;Q=q;gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,-p.z/400.,1.);}';
+const FS=`precision highp float;varying vec3 N,Q;uniform sampler2D T;uniform vec3 sky;uniform float lum,thru,alpha,sheen,sc;
+void main(){vec3 n=normalize(N);if(n.z<0.)n=-n;vec3 b=texture2D(T,Q.xy*sc/90.).rgb;float w=.96+.04*sin(Q.x*2.4)*sin(Q.y*2.4);float ao=mix(.52,1.,smoothstep(-1.,.8,Q.z));
+float d=max(dot(n,normalize(vec3(-.5,-.45,.75))),0.),room=mix(.86,1.,lum);vec3 warm=mix(vec3(1.,.92,.8),vec3(1.),lum);
+vec3 c=b*warm*(.3+.78*d)*ao*room*w;c+=b*sky*lum*thru*(.35+.4*ao);c+=sheen*b*pow(1.-n.z,2.)*1.5*room;gl_FragColor=vec4(c,1.)*alpha;gl_FragColor.a=alpha;}`;
+class Drape{
+ constructor(cv){this.cv=cv;const g=this.g=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});this.R=28;this.C=150;this.e=[0,1].map(()=>new Float32Array(this.R+1));this.v=[0,1].map(()=>new Float32Array(this.R+1));this.t=0;this.poke=0;if(!g)return;
+  const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.warn(g.getShaderInfoLog(o));return o},pr=this.pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VS));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(pr);g.useProgram(pr);
+  this.u={};for(const k of['r','sky','lum','thru','alpha','sheen','sc'])this.u[k]=g.getUniformLocation(pr,k);
+  const n=(this.R+1)*(this.C+1);this.d=new Float32Array(n*9);this.buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,this.buf);['p','n','q'].forEach((a,i)=>{const l=g.getAttribLocation(pr,a);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,3,g.FLOAT,false,36,i*12)});
+  const ix=[];for(let r=0;r<this.R;r++)for(let c=0;c<this.C;c++){const a=r*(this.C+1)+c;ix.push(a,a+1,a+this.C+1,a+1,a+this.C+2,a+this.C+1)}this.n=ix.length;g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),g.STATIC_DRAW);
+  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);this.tx=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.tx)}
+ cloth(i){const g=this.g;if(!g||this.fi===i)return;this.fi=i;g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,F[i].c);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)}
+ step(dt,want){this.t+=dt;let far=0;for(const s of[0,1]){const e=this.e[s],v=this.v[s];e[0]+=(want-e[0])*Math.min(1,dt*(calm?60:9));for(let r=1;r<=this.R;r++){const o=mix(26,6.2,Math.pow(r/this.R,.6));for(let k=0;k<3;k++){v[r]+=((e[0]-e[r])*o*o-v[r]*o*.62)*dt/3;e[r]+=v[r]*dt/3}}far=Math.max(far,Math.abs(want-e[0]),Math.abs(e[this.R]-e[0]),Math.abs(v[this.R])*.05);if(calm)e.fill(want)}this.poke*=Math.exp(-dt*1.6);return far>.0012||this.poke>.02}
+ draw(b,o){const g=this.g,cv=this.cv,W=cv.clientWidth,H=cv.clientHeight,X=Math.round(W*dpr),Y=Math.round(H*dpr);if(!W)return;if(cv.width!=X||cv.height!=Y){cv.width=X;cv.height=Y}
+  if(!g){const c=cv.getContext('2d'),p=c.createPattern(F[o.f].c,'repeat');p.setTransform(new DOMMatrix().scale(o.rep/256));c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);for(const s of[0,1]){const cw=Math.max(b.w*.075,b.w/2*(1-this.e[s][0]*.85)),x=s?b.x+b.w-cw:b.x;c.fillStyle=p;c.fillRect(x,b.y,cw,b.h);const l=c.createLinearGradient(x,0,x+cw,0),n=Math.max(6,2*Math.round(b.w/o.fold));for(let k=0;k<=n;k++)l.addColorStop(k/n,k%2?'rgba(20,5,30,.4)':'rgba(255,255,255,.1)');c.fillStyle=l;c.fillRect(x,b.y,cw,b.h)}return}g.viewport(0,0,X,Y);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  this.cloth(o.f);const f=F[o.f],u=this.u;g.uniform2f(u.r,W,H);g.uniform3f(u.sky,...o.sky.map(v=>v/255));g.uniform1f(u.lum,o.lum);g.uniform1f(u.thru,o.thru);g.uniform1f(u.alpha,f.a&&!o.l?f.a:1);g.uniform1f(u.sheen,f.s>.5?.55:.1);g.uniform1f(u.sc,90/o.rep);
+  const half=b.w/2,flat=half*1.9,np=Math.max(4,Math.round(flat/o.fold)),{R,C,d}=this,ps=[];
+  for(const s of[0,1]){const e=this.e[s];
+   for(let r=0;r<=R;r++){const v=r/R,cw=Math.max(half*.15,half*(1-e[r]*.85)),fo=flat/np,one=cw/np,dep=Math.min(fo*.42,Math.sqrt(Math.max(fo*fo-one*one,0))*.36);
+    for(let c=0;c<=C;c++){const q=c/C,j=Math.floor(q*np),ph=q*np*6.28318+Math.sin(j*2.7+s)*.35*v,w=calm?0:Math.sin(this.t*1.3+q*5+v*2.4)*(1.5+this.poke*16)*v;
+     const x=q*cw+Math.sin(ph*2)*one*.13*(1+v*.4)+w,z=Math.cos(ph)*dep*(.75+.3*v)*(1+.16*Math.sin(j*4.1+s*3)),i=(r*(C+1)+c)*9;
+     d[i]=b.x+(s?b.w-x:x);d[i+1]=b.y+v*b.h+(r==R?Math.cos(ph)*2:0);d[i+2]=z;d[i+6]=q*flat;d[i+7]=v*b.h;d[i+8]=z/(dep+.01)}}
+   for(let r=0;r<=R;r++)for(let c=0;c<=C;c++){const at=(a,k)=>(clamp(a,0,R)*(C+1)+clamp(k,0,C))*9,a=at(r,c-1),z=at(r,c+1),m=at(r-1,c),n=at(r+1,c),i=at(r,c),ux=d[z]-d[a],uy=d[z+1]-d[a+1],uz=d[z+2]-d[a+2],vx=d[n]-d[m],vy=d[n+1]-d[m+1],vz=d[n+2]-d[m+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nz<0){nx=-nx;ny=-ny;nz=-nz}d[i+3]=nx;d[i+4]=ny;d[i+5]=nz}
+   g.bufferData(g.ARRAY_BUFFER,d,g.DYNAMIC_DRAW);g.drawElements(g.TRIANGLES,this.n,g.UNSIGNED_SHORT,0)}}
+}
+const A=new Drape($('#cloth')),B=new Drape($('#mini'));
+function lay(){const r=$('#room'),k=r.clientWidth/360,w=+$('#w').value,h=+$('#h').value,H=r.clientHeight,fl=H*.91,pole=w*1.15,top=fl-(85+h)*k-13*k,drop=S.len?85+h+11:h+28;
+ Object.assign($('#win').style,{left:(180-w/2)*k+'px',top:fl-(85+h)*k+'px',width:w*k+'px',height:h*k+'px'});Object.assign($('#rod').style,{left:(180-pole/2-5)*k+'px',top:top-5+'px',width:(pole+10)*k+'px'});
+ return{b:{x:(180-pole/2)*k,y:top,w:pole*k,h:drop*k},k,pole,drop}}
+function sum(){const{pole,drop}=lay(),f=F[S.f],n=Math.ceil(pole*2/137),m=Math.ceil(n*(drop+25)/10)/10,l=LIN[S.l];$('#wo').textContent=$('#w').value+' cm';$('#ho').textContent=$('#h').value+' cm';
+ $('#t1').textContent=`A pair in ${f.n}`;$('#t2').textContent=`${m.toFixed(1)} m of cloth, ${l[1]?l[0].toLowerCase()+' lining':'no lining'}, cut to a ${Math.round(drop)} cm drop.`;$('#t3').textContent='£'+Math.round(m*(f.p+l[1])+n*22)}
+function light(){const d=day(S.t),v=$('.view'),dk=d.lum<.45;v.style.background=`linear-gradient(${css(d.top)},${css(d.low)} 72%)`;$('#win').style.background=`linear-gradient(${css(d.top)},${css(d.low)})`;
+ const tone=(a,k)=>css(hex(a).map((c,i)=>mix(d.low[i]*.55,c,k)*mix(.22,1,d.lum)));$('.h1').style.fill=tone('#8fb59b',.55);$('.h2').style.fill=tone('#4f8f5e',.8);$('.h3').style.fill=tone('#2f6b45',.95);
+ const q=(S.t-6)/14,s=$('.sun').style;s.left=3+q*94+'%';s.top=80-Math.sin(clamp(q,0,1)*Math.PI)*68+'%';s.background=S.t>20?'#f4f0ff':'#fff3b8';s.boxShadow=`0 0 90px 40px ${S.t>17.5?'#ffb46a88':'#fff6c988'}`;if(S.t>20){s.left='67%';s.top='15%';s.transform='scale(.6)'}else s.transform='';
+ $('.stars').style.opacity=clamp((S.t-19.6)/1.6,0,.9);$('.words').style.color=dk?'#fff':'';$('.words .btn').style.cssText=dk?'background:#fff;color:#2a1836':'';
+ const hh=Math.floor(S.t);$('#to').textContent=String(hh).padStart(2,'0')+':'+String(Math.round((S.t%1)*60)).padStart(2,'0');$('#oo').textContent=S.open<.03?'closed':S.open>.97?'open':Math.round(S.open*100)+'%'}
+let last=0,busy=false,sa=true,sb=false;
+function frame(now){const dt=Math.min(.033,(now-last)/1000||.016);last=now;const d=day(S.t);let more=false;
+ if(sa){more=A.step(dt,S.open)||!calm;const W=$('#cloth').clientWidth,H=$('#cloth').clientHeight;A.draw({x:0,y:26,w:W,h:H-26-(W<700?0:0)},{f:S.f,l:S.l,sky:d.low,lum:d.lum,thru:LIN[S.l][2],rep:W<700?62:96,fold:W<700?46:84})}
+ if(sb){more=B.step(dt,S.show?0:.92)||more;const L=lay();B.draw(L.b,{f:S.f,l:S.l,sky:d.low,lum:d.lum,thru:LIN[S.l][2],rep:L.k*34,fold:L.k*17});const shut=1-B.e[0][0]/.92,inn=mix(1,F[S.f].a?.8:LIN[S.l][2]*.85+.06,clamp(shut,0,1))*d.lum;$('#dark').style.opacity=clamp(.5-inn*.7,0,.48)*mix(.2,1,clamp((d.lum-.15)/.5,0,1))}
+ if(more&&(sa||sb))requestAnimationFrame(frame);else busy=false}
+function wake(){if(!busy){busy=true;last=performance.now();requestAnimationFrame(frame)}}
+const all=()=>{sum();light();wake()};
+
+const radio=(id,n,a,v,f)=>$(id).innerHTML=a.map((t,i)=>`<label><input type="radio" name="${n}" value="${i}" aria-label="${t}" ${v==i?'checked':''}>${f?f(i):`<span class="pill">${t}</span>`}</label>`).join('');
+radio('#fab','f',F.map(f=>f.n),0,i=>`<canvas width="140" height="176"></canvas>`);radio('#len','len',['To the sill','To the floor'],1);radio('#lin','l',LIN.map(l=>l[0]),1);radio('#sho','show',['Open','Closed'],1);
+const swatch=(c,i,r)=>{const g=c.getContext('2d'),p=g.createPattern(F[i].c,'repeat');p.setTransform(new DOMMatrix().scale(r));g.fillStyle=p;g.fillRect(0,0,c.width,c.height);const l=g.createLinearGradient(0,0,c.width,0);for(let k=0;k<=8;k++)l.addColorStop(k/8,k%2?'rgba(20,5,30,.26)':'rgba(255,255,255,.12)');g.fillStyle=l;g.fillRect(0,0,c.width,c.height)};
+document.querySelectorAll('#fab canvas').forEach((c,i)=>swatch(c,i,.42));
+$('#line').innerHTML=F.map((f,i)=>`<button type="button" class="peg" aria-pressed="false" data-i="${i}"><canvas width="320" height="400"></canvas><b>${f.n}</b>£${f.p} a metre</button>`).join('');document.querySelectorAll('.peg canvas').forEach((c,i)=>swatch(c,i,.85));
+const cnt=()=>$('#go').textContent=S.picked.size?`Ask for ${S.picked.size} swatch${S.picked.size>1?'es':''}`:'Ask for swatches';
+$('#line').addEventListener('click',e=>{const b=e.target.closest('.peg');if(!b)return;const i=b.dataset.i,p=S.picked;if(p.has(i))p.delete(i);else if(p.size<3)p.add(i);else{$('#sent').textContent='That makes three. Put one back to choose another.';return}$('#sent').textContent='';b.setAttribute('aria-pressed',p.has(i));cnt()});
+$('#ask').addEventListener('submit',e=>{e.preventDefault();$('#sent').textContent=S.picked.size?'This is a sample website, so your request was not sent anywhere.':'Choose at least one swatch from the line first.'});
+$('#opts').addEventListener('input',e=>{if(e.target.name)S[e.target.name]=+e.target.value;all()});
+$('#open').addEventListener('input',e=>{S.open=e.target.value/100;all()});if(innerWidth<600)S.open=.9;$('#open').value=S.open*100;$('#time').addEventListener('input',e=>{S.t=+e.target.value;all()});
+const hero=$('#hero');let drag=null;const edge=()=>Math.max(.15,1-S.open*.85)*hero.clientWidth/2;
+hero.addEventListener('pointerdown',e=>{if(e.target.closest('.dials,a'))return;const r=hero.getBoundingClientRect(),x=e.clientX-r.left,W=r.width,s=x>W/2,m=s?W-x:x;if(m>edge()+45)return;drag={s,off:m-edge()};hero.setPointerCapture(e.pointerId);hero.style.cursor='grabbing';wake()});
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),x=e.clientX-r.left,W=r.width,m=Math.min(x,W-x);if(!drag){hero.style.cursor=m<edge()+20&&!e.target.closest('.dials')?'grab':'';if(m<edge())A.poke=Math.min(1,A.poke+Math.abs(e.movementX)*.012);return}const q=(drag.s?W-x:x)-drag.off;S.open=clamp((1-q/(W/2))/.85,0,1);$('#open').value=S.open*100;light();wake()});
+for(const n of['pointerup','pointercancel'])hero.addEventListener(n,()=>{drag=null;hero.style.cursor=''});
+new IntersectionObserver(e=>{for(const x of e)x.target==hero?sa=x.isIntersecting:sb=x.isIntersecting;wake()}).observe(hero);new IntersectionObserver(e=>{sb=e[0].isIntersecting;wake()}).observe($('#room'));
+addEventListener('resize',all);all();
+</script>
+</body>
+</html>
