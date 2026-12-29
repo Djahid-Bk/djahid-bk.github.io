@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D agent office: a small sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="office.js"></script>
+<script type="module" src="https://pyscript.net/releases/2026.3.1/core.js"></script>
+<style>
+:root{--ink:#17413f;--soft:#5b7f7c;--panel:#fbfffe;--line:#d5e8e5;--teal:#1c8f86;--coral:#d9472b}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:#a9ddd7;color:var(--ink);font:500 15px/1.45 Nunito,system-ui,sans-serif;display:grid;grid-template:auto 1fr/1fr 330px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:26px;background:var(--panel);padding:10px 20px;border-bottom:1px solid var(--line);z-index:2}
+h1{font-size:18px;font-weight:800;margin:0 auto 0 0}
+header span b{font-size:18px;font-weight:800;margin-right:5px;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid #ffb81f;outline-offset:2px}
+#needs{background:var(--coral);color:#fff;font-weight:700;border-radius:99px;padding:9px 18px}
+#needs[disabled]{background:#e2efed;color:var(--soft);cursor:default}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.tag{position:absolute;left:0;top:0;background:var(--panel);border-radius:14px;padding:6px 14px 7px 32px;white-space:nowrap;text-align:left;line-height:1.25;box-shadow:0 5px 16px #0b4b4633}
+.tag b{display:block;font-weight:800}
+.tag i{font-style:normal;font-size:13.5px;color:var(--soft)}
+.tag::before{content:"";position:absolute;left:13px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tag.alert{background:var(--coral);color:#fff}.tag.alert i{color:#fff}.tag.alert::before{background:#fff}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;min-height:0;gap:12px}
+h2{font-size:16px;font-weight:800;margin:0}
+#log{list-style:none;margin:0;padding:0;flex:1;overflow:auto;min-height:0}
+#log li{padding:8px 0;border-bottom:1px solid var(--line)}#log b{font-weight:800}
+#asks{display:grid;gap:8px}
+.ask{background:#e3f4f1;border-radius:12px;padding:10px 14px;text-align:left;font-weight:700}.ask:hover{background:#cfebe6}
+footer{font-size:13px;color:var(--soft)}
+@media(max-width:760px){body{grid-template:auto 46dvh 1fr/1fr}header{flex-wrap:wrap;gap:6px 18px;padding:10px 14px}h1{width:100%;font-size:16px}#needs{margin-left:auto;padding:8px 14px}aside{border-left:0;border-top:1px solid var(--line);padding:12px 14px;gap:8px}.tag{padding:4px 10px 4px 25px;font-size:13px}.tag i{display:none}.tag::before{left:10px;top:9px;width:9px;height:9px}}
+</style>
+</head>
+<body>
+<header><h1>Agent office</h1><span><b id="m-work">0</b>working</span><span><b id="m-done">0</b>tasks done</span><button id="needs" disabled>Starting up</button></header>
+<main id="stage" aria-label="3D office with three agents"></main>
+<aside><h2>Activity</h2><ul id="log" aria-live="polite"></ul>
+<div id="asks"><button class="ask" data-q="status">What is everyone doing?</button><button class="ask" data-q="alerts">Is anything urgent?</button></div>
+<footer>A small sample made from a written brief. The names and data are made up.</footer></aside>
+<script type="mpy" src="agents.py"></script>
+</body>
+</html>
