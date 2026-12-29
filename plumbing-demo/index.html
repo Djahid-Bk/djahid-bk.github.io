@@ -219,7 +219,7 @@ async function turnOn(go=true){
  ask(0);
 }
 if(KEY){$('live').hidden=$('priv').hidden=false;$('live').onclick=()=>{
- run++;const c=$('chat');c.innerHTML='';$('live').hidden=true;$('hint').textContent='You are in the live chat now';$('wheel').disabled=true;
+ run++;const c=$('chat');c.innerHTML='';$('live').style.visibility='hidden';$('hint').textContent='Live chat: please keep private details out';$('wheel').disabled=true;
  const w=document.createElement('div');w.style.cssText='width:100%;height:100%';
  Object.entries({'data-retell-widget':'true','data-public-key':KEY,'data-agent-id':AGENT,'data-title':'Northfield Plumbing (demo)','data-color':'#0b63c9'}).forEach(([k,v])=>w.setAttribute(k,v));
  c.append(w);const j=document.createElement('script');j.src='https://dashboard.retellai.com/retell-widget-embed.js';document.body.append(j)}}
