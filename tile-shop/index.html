@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kiln Lane Tiles (sample website)</title>
-<meta name="description" content="Sample website for a made-up tile workshop. Turn the tiles, plan a wall and see how many boxes it needs.">
+<meta name="description" content="Sample website for a made-up tile workshop. Paint your own tile, plan a wall and see how many boxes it needs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17322d;--soft:#4b645d;--plaster:#e6ede8;--white:#fbfdfb;--glaze:#0f6b57;--a:#0f6b57;--b:#f2ead0;--c:#e8a317;--t:120px}
+:root{--ink:#17322d;--soft:#4b645d;--plaster:#e6ede8;--white:#fbfdfb;--glaze:#0f6b57;--a:#0f6b57;--b:#f2ead0;--c:#e8a317;--t:120px;--pad:clamp(1.25rem,5vw,4.5rem)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font:400 18px/1.55 Gabarito,system-ui,sans-serif;color:var(--ink);background:var(--plaster)}
@@ -25,11 +25,23 @@ a{color:inherit}
 .bar nav{display:flex;gap:1.6rem}
 .bar nav a{text-decoration:none;font-weight:500}
 .bar nav a:hover{text-decoration:underline;text-underline-offset:.3em}
-.hero{position:relative;height:calc(var(--t)*5);overflow:hidden;background:var(--a)}
-#wall{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
-#wall g.tile{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.panel{position:absolute;left:var(--t);top:var(--t);width:calc(var(--t)*5);height:calc(var(--t)*3);background:var(--white);padding:2rem 2.2rem;display:flex;flex-direction:column;justify-content:space-between}
-.panel p{font-size:1.15rem;max-width:34ch;color:var(--soft)}
+.hero{position:relative;height:calc(var(--t)*6);overflow:hidden;background:#cfc6b4}
+#wall{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;display:block}
+.panel{position:absolute;left:var(--t);top:var(--t);width:calc(var(--t)*6);height:calc(var(--t)*4);background:var(--white);padding:calc(var(--t)*.27);display:grid;grid-template-columns:1fr calc(var(--t)*2.45);gap:calc(var(--t)*.27)}
+.panel h1{font-size:calc(var(--t)*.42)}.panel h1 span{display:block}
+.say{display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
+.say p{font-size:1.12rem;color:var(--soft)}
+.studio{display:flex;flex-direction:column;justify-content:space-between;gap:.7rem}
+#pad{width:100%;aspect-ratio:1;display:block;cursor:crosshair;touch-action:none;border-radius:3px;box-shadow:0 0 0 1px #0002,0 6px 0 #c9bda6,0 7px 0 1px #0002}
+.tools{display:flex;gap:.6rem;align-items:center;justify-content:space-between}
+.inks{display:flex;gap:.55rem}
+.inks label{position:relative;width:38px;height:38px}
+.inks input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.inks i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+.inks input:checked+i{box-shadow:inset 0 0 0 1px #0003,0 0 0 3px var(--white),0 0 0 6px var(--ink)}
+.inks input:focus-visible+i{outline:3px solid var(--c);outline-offset:7px}
+.txt{font:500 1rem Gabarito,system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:.45rem .1rem;cursor:pointer;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.txt:hover{text-decoration-thickness:3px}.txt:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
 .btn{font:700 1.05rem Gabarito,system-ui,sans-serif;border:0;background:var(--ink);color:var(--white);padding:.85rem 1.35rem;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn:hover{background:var(--glaze)}
@@ -44,7 +56,7 @@ legend,.lab{font-weight:700;padding:0;margin-bottom:.55rem;display:block}
 .opts{display:flex;flex-wrap:wrap;gap:.7rem}
 .opts label{position:relative;cursor:pointer;display:block}
 .opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
-.opts svg{display:block;width:72px;height:72px;border-radius:3px}
+.opts canvas{display:block;width:72px;height:72px;border-radius:3px}
 .opts .pill{display:block;padding:.55rem .95rem;background:var(--white);border-radius:4px;font-weight:500}
 .opts input:checked+*{box-shadow:0 0 0 3px var(--plaster),0 0 0 6px var(--ink)}
 .opts input:focus-visible+*{outline:3px solid var(--c);outline-offset:7px}
@@ -53,15 +65,20 @@ legend,.lab{font-weight:700;padding:0;margin-bottom:.55rem;display:block}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
 input[type=range]{width:100%;accent-color:var(--glaze);height:28px;margin:0}
 .lab output{float:right;font-weight:500}
-.room{background:#d3ddd6;border-radius:4px;overflow:hidden}
-.room svg{display:block;width:100%;height:auto}
+.room{position:relative;border-radius:4px 4px 0 0;overflow:hidden}
+#room{display:block;width:100%;aspect-ratio:440/300}
+#grab{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--white);box-shadow:0 0 0 3px var(--ink);cursor:nesw-resize;touch-action:none;display:grid;place-items:center}
+#grab svg{width:22px;height:22px}
+.look{position:sticky;top:1.5rem}
+.pair{display:flex;flex-wrap:wrap;gap:0 2.2rem}
 .sum{background:var(--white);display:grid;grid-template-columns:1fr auto;gap:.3rem 1.5rem;align-items:end;padding:1.5rem 1.7rem}
 .sum strong{font-size:clamp(2.2rem,4vw,3.2rem);line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sum p{color:var(--soft);max-width:42ch}
 .band{background:var(--white)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,4vw,3.5rem);list-style:none;padding:0;margin:2.6rem 0 0;counter-reset:s}
 .steps li{counter-increment:s}
-.steps li:before{content:counter(s);display:grid;place-items:center;width:52px;height:52px;background:var(--a);color:#fff;font-weight:800;font-size:1.4rem;border-radius:3px;margin-bottom:1.1rem}
+.steps canvas{display:block;width:100%;max-width:300px;aspect-ratio:4/3;margin-bottom:1rem}
+.steps h3:before{content:counter(s) '. '}
 .steps p{color:var(--soft);margin-top:.35rem}
 .ask{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:start}
 .ask dl{margin:1.6rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.45rem 1.5rem}
@@ -69,88 +86,219 @@ input[type=range]{width:100%;accent-color:var(--glaze);height:28px;margin:0}
 form .f{margin-bottom:1rem}
 form input,form textarea{width:100%;font:400 1.05rem Gabarito,system-ui,sans-serif;color:var(--ink);padding:.8rem .9rem;border:2px solid #b7c6bd;border-radius:4px;background:var(--white)}
 form textarea{min-height:120px;resize:vertical}
+.with{display:flex;gap:1rem;align-items:center;margin-bottom:1.2rem;color:var(--soft)}.with canvas{width:72px;height:72px;flex:none;border-radius:3px}
 #sent{margin-top:1rem;font-weight:500;min-height:1.6em}
 footer{background:var(--ink);color:var(--white);padding:2rem clamp(1.25rem,5vw,4.5rem);display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between}
 @media(min-width:901px){.bar,.wrap,footer{padding-left:var(--t);padding-right:var(--t)}.wrap{max-width:1560px;margin:0}}
+@media(max-width:1250px){:root{--t:108px}}
 @media(max-width:900px){.plan,.ask{grid-template-columns:1fr}.plan>*{min-width:0}}
-@media(max-width:760px){
- :root{--t:78px}.bar nav a:nth-child(2){display:none}
- .hero{height:auto;overflow:visible;background:var(--white)}#wall{position:relative;height:calc(var(--t)*4);display:block}
- .panel{position:static;width:auto;height:auto;gap:1.2rem;padding:1.8rem 1.25rem 2.2rem}
- .steps{grid-template-columns:1fr}.steps li{display:grid;grid-template-columns:52px 1fr;column-gap:1rem}.steps li:before{grid-row:1/3}
- .sum{grid-template-columns:1fr}.opts svg{width:62px;height:62px}
+@media(max-width:1000px){
+ .hero{height:auto;overflow:visible;background:var(--white)}#wall{position:sticky;top:0;z-index:2;height:324px}
+ .panel{position:static;width:auto;height:auto;padding:1.8rem var(--pad);grid-template-columns:1fr 300px;gap:2rem}.panel h1{font-size:clamp(2.4rem,7vw,3.6rem)}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#wall g.tile{transition:none}}
+@media(max-width:760px){
+ :root{--t:84px}.bar nav a:nth-child(2){display:none}#wall{height:252px}
+ .panel{grid-template-columns:1fr;gap:1.1rem}.studio{max-width:340px;width:100%;order:1}.say{display:contents}.say .row{order:2;margin-top:.4rem}
+ .steps{grid-template-columns:1fr}.sum{grid-template-columns:1fr}.opts canvas{width:58px;height:58px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="p0" viewBox="0 0 100 100"><path fill="var(--a)" d="M0 0h100v100H0z"/><g fill="none" stroke="var(--b)" stroke-width="17"><circle r="50"/><circle cx="100" cy="100" r="50"/></g><g fill="var(--c)"><circle r="21"/><circle cx="100" cy="100" r="21"/></g></symbol>
-<symbol id="p1" viewBox="0 0 100 100"><path fill="var(--b)" d="M0 0h100v100H0z"/><path fill="var(--a)" d="M0 100C0 40 40 0 100 0 100 60 60 100 0 100z"/><path d="M12 88 72 28" stroke="var(--b)" stroke-width="6"/><circle cx="17" cy="17" r="10" fill="var(--c)"/><circle cx="83" cy="83" r="10" fill="var(--c)"/></symbol>
-<symbol id="p2" viewBox="0 0 100 100"><path fill="var(--a)" d="M0 0h100v100H0z"/><path fill="var(--b)" d="m50 6 13 13h18v18l13 13-13 13v18H63L50 94 37 81H19V63L6 50l13-13V19h18z"/><path fill="var(--a)" d="m50 25 25 25-25 25-25-25z"/><path fill="var(--c)" d="m50 38 12 12-12 12-12-12zM0 0h20L0 20zM100 0v20L80 0zM100 100H80l20-20zM0 100V80l20 20z"/></symbol>
-<symbol id="p3" viewBox="0 0 100 100"><path fill="var(--b)" d="M0 0h100v100H0z"/><path fill="var(--a)" d="M0 0h100L0 100z"/><path fill="var(--c)" d="M100 100V50L50 100z"/></symbol>
-</defs></svg>
 
 <p class="note">Sample website. Kiln Lane Tiles is a made-up business, so nothing here is for sale.</p>
 <header class="bar"><a class="brand" href="#top">Kiln Lane Tiles</a><nav aria-label="Main"><a href="#plan">Plan a wall</a><a href="#order">Ordering</a><a href="#ask">Ask us</a></nav></header>
 
 <main id="top">
 <section class="hero">
-<svg id="wall" aria-hidden="true"></svg>
-<div class="panel"><h1>Every tile turns. So does the pattern.</h1><p>Handmade wall tiles for kitchens and bathrooms. Press any tile to turn it.</p><div class="row"><a class="btn" href="#plan">Plan your wall</a><button class="btn quiet" id="mix" type="button">Shuffle the tiles</button></div></div>
+<canvas id="wall" aria-hidden="true"></canvas>
+<div class="panel"><div class="say"><h1><span>Paint one tile.</span> We'll make the wall.</h1><p>Draw on the tile and the wall copies every stroke. Press the wall to try another glaze.</p><div class="row"><button class="btn" id="fire" type="button">Fire the tiles</button><a class="btn quiet" href="#plan">Plan your wall</a></div></div>
+<div class="studio"><canvas id="pad" role="img" aria-label="Tile you can paint on. Use Paint for me if you can't draw here."></canvas>
+<div class="tools"><div class="inks" id="inks" role="radiogroup" aria-label="Paint colour"></div><button class="txt" id="undo" type="button" disabled>Undo</button><button class="txt" id="clear" type="button">Clear</button></div>
+<button class="txt" id="auto" type="button" style="align-self:start">Paint one for me</button></div></div>
 </section>
 
 <section class="wrap plan" id="plan">
 <div>
-<h2>See your wall before you order</h2><p class="lead">Choose a tile and set the size of your wall. The number of boxes and the price change as you go.</p>
+<h2>See your wall before you order</h2><p class="lead">Choose a tile and set the size of your wall. Drag the round handle or use the sliders, and the boxes and price keep up.</p>
 <form id="opts" onsubmit="return false">
 <fieldset><legend>Tile</legend><div class="opts" id="pats"></div></fieldset>
 <fieldset><legend>Glaze</legend><div class="opts" id="cols"></div></fieldset>
 <fieldset><legend>Tile size</legend><div class="opts" id="sizes"></div></fieldset>
+<div class="pair"><fieldset><legend>Grout</legend><div class="opts" id="grs"></div></fieldset><fieldset><legend>Light</legend><div class="opts" id="lts"></div></fieldset></div>
 <div class="nums"><label><span class="lab">Width <output id="wo"></output></span><input type="range" id="w" min="100" max="400" step="10" value="240"></label>
 <label><span class="lab">Height <output id="ho"></output></span><input type="range" id="h" min="40" max="240" step="10" value="120"></label></div>
 </form>
 </div>
-<div><div class="room"><svg id="room" viewBox="0 0 440 300" role="img" aria-label="Your wall drawn to scale above a kitchen worktop"></svg></div>
+<div class="look"><div class="room"><canvas id="room" role="img" aria-label="Your wall drawn to scale above a kitchen worktop"></canvas><div id="grab" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke="#17322d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17 17 5M10 5h7v7M5 10v7h7"/></svg></div></div>
 <div class="sum" aria-live="polite"><div><h3 id="boxes"></h3><p id="detail"></p></div><strong id="price"></strong></div></div>
 </section>
 
 <section class="band" id="order"><div class="wrap"><h2>From sample to finished wall</h2>
-<ol class="steps"><li><h3>Try a sample</h3><p>We post one tile in your glaze, so you can see it in your own light.</p></li><li><h3>We make your tiles</h3><p>Each order is pressed, glazed and fired for you. Allow four weeks.</p></li><li><h3>Delivered with spares</h3><p>Every order includes 10% extra for cuts and corners.</p></li></ol></div></section>
+<ol class="steps"><li><canvas data-i="0" aria-hidden="true"></canvas><h3>Try a sample</h3><p>We post one tile in your glaze, so you can see it in your own light.</p></li><li><canvas data-i="1" aria-hidden="true"></canvas><h3>We make your tiles</h3><p>Each order is pressed, glazed and fired for you. Allow four weeks.</p></li><li><canvas data-i="2" aria-hidden="true"></canvas><h3>Delivered with spares</h3><p>Every order includes 10% extra for cuts and corners.</p></li></ol></div></section>
 
 <section class="wrap ask" id="ask"><div><h2>Not sure what will fit?</h2><p style="margin-top:.8rem;max-width:44ch">Tell us about the room and send your measurements. We'll check the numbers before you pay for anything.</p>
 <dl><dt>Workshop</dt><dd>Tuesday to Saturday, 9:00 to 17:00</dd><dt>Visits</dt><dd>Free, please book first</dd><dt>Reply</dt><dd>Within one working day</dd></dl></div>
-<form id="msg"><div class="f"><label class="lab" for="n">Your name</label><input id="n" required autocomplete="off"></div><div class="f"><label class="lab" for="m">About your room</label><textarea id="m" required></textarea></div><button class="btn">Send question</button><p id="sent" role="status"></p></form></section>
+<form id="msg"><div class="with"><canvas id="mini" aria-hidden="true"></canvas><p id="with"></p></div><div class="f"><label class="lab" for="n">Your name</label><input id="n" required autocomplete="off"></div><div class="f"><label class="lab" for="m">About your room</label><textarea id="m" required></textarea></div><button class="btn">Send question</button><p id="sent" role="status"></p></form></section>
 </main>
 <footer><span>Kiln Lane Tiles</span><span>Sample website with a made-up business and example prices</span></footer>
 
 <script>
-const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const pats=[['Arches',(x,y)=>(x+y)%2*90],['Leaves',(x,y)=>(x%2?90:0)+(y%2?(x%2?90:270):0)],['Stars',()=>0],['Sails',(x,y)=>[0,90,270,180][x%2+y%2*2]]];
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,dpr=Math.min(devicePixelRatio||1,2);
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* Tile designs, drawn on a 100 x 100 square. Neighbours are mirrored, so every line meets the next tile. */
+const P=(c,d)=>[c,new Path2D(d)];
+const pats=[
+ ['Arches',(g,k)=>{fill(g,k[0]);g.strokeStyle=k[1];g.lineWidth=17;for(const p of[0,100]){ring(g,p,50);g.stroke();ring(g,p,21);g.fillStyle=k[2];g.fill()}}],
+ ['Leaves',(g,k)=>{fill(g,k[1]);shape(g,k[0],'M0 100C0 40 40 0 100 0 100 60 60 100 0 100z');g.strokeStyle=k[1];g.lineWidth=6;g.stroke(new Path2D('M12 88 72 28'));g.fillStyle=k[2];for(const p of[17,83]){ring(g,p,10);g.fill()}}],
+ ['Stars',(g,k)=>{fill(g,k[0]);shape(g,k[1],'m50 6 13 13h18v18l13 13-13 13v18H63L50 94 37 81H19V63L6 50l13-13V19h18z');shape(g,k[0],'m50 25 25 25-25 25-25-25z');shape(g,k[2],'m50 38 12 12-12 12-12-12zM0 0h20L0 20zM100 0v20L80 0zM100 100H80l20-20zM0 100V80l20 20z')}],
+ ['Sails',(g,k)=>{fill(g,k[1]);shape(g,k[0],'M0 0h100L0 100z');shape(g,k[2],'M100 100V50L50 100z')}],
+ ['Plain',(g,k)=>fill(g,k[0])]];
+function fill(g,c){g.fillStyle=c;g.fillRect(-1,-1,102,102)}
+function ring(g,p,r){g.beginPath();g.arc(p,p,r,0,7)}
+function shape(g,c,d){g.fillStyle=c;g.fill(new Path2D(d))}
 const cols=[['Bottle green','#0f6b57','#f2ead0','#e8a317'],['Cobalt','#1f45a8','#eef1ea','#ef6a4b'],['Brick','#b23a26','#f7e6cf','#1d4c4f'],['Aubergine','#4b2350','#f4dfe0','#df9b2d']];
-const sizes=[[10,50,45],[15,24,43],[20,12,35]];
-const S={p:0,c:0,z:1};
-$('#pats').innerHTML=pats.map((p,i)=>`<label><input type="radio" name="p" value="${i}" aria-label="${p[0]}" ${i?'':'checked'}><svg><use href="#p${i}" width="100%" height="100%"/></svg></label>`).join('');
-$('#cols').innerHTML=cols.map((c,i)=>`<label><input type="radio" name="c" value="${i}" aria-label="${c[0]}" ${i?'':'checked'}><span class="sw"><i style="background:${c[1]}"></i><i style="background:${c[2]}"></i><i style="background:${c[3]}"></i></span></label>`).join('');
-$('#sizes').innerHTML=sizes.map((z,i)=>`<label><input type="radio" name="z" value="${i}" ${i==1?'checked':''}><span class="pill">${z[0]} cm</span></label>`).join('');
-const turn=new Map();
-function tile(x,y,s,r,cls){const g=document.createElementNS(NS,'g'),u=document.createElementNS(NS,'use');u.setAttribute('href','#p'+S.p);const o=s>50?.5:.12;u.setAttribute('x',-s/2-o);u.setAttribute('y',-s/2-o);u.setAttribute('width',s+2*o);u.setAttribute('height',s+2*o);
- g.style.transform=`translate(${x*s+s/2}px,${y*s+s/2}px) rotate(${r}deg)`;if(cls)g.setAttribute('class',cls);g.append(u);return g}
-function wall(){const w=$('#wall'),s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t')),W=w.clientWidth,H=w.clientHeight;w.replaceChildren();
- for(let y=0;y<H/s;y++)for(let x=0;x<W/s;x++){const k=x+','+y,g=tile(x,y,s,pats[S.p][1](x,y)+(turn.get(k)||0),'tile');g.dataset.k=k;g._=[x,y,s];w.append(g)}}
-function place(g){const[x,y,s]=g._;g.style.transform=`translate(${x*s+s/2}px,${y*s+s/2}px) rotate(${pats[S.p][1](x,y)+(turn.get(g.dataset.k)||0)}deg)`}
-$('#wall').addEventListener('click',e=>{const g=e.target.closest('.tile');if(!g)return;turn.set(g.dataset.k,(turn.get(g.dataset.k)||0)+90);place(g)});
-$('#mix').onclick=()=>document.querySelectorAll('#wall .tile').forEach(g=>{turn.set(g.dataset.k,(turn.get(g.dataset.k)||0)+90*Math.floor(Math.random()*4));setTimeout(()=>place(g),calm?0:g._[0]*35)});
-function room(){const W=+$('#w').value,H=+$('#h').value,[z,box,cost]=sizes[S.z],r=$('#room');$('#wo').textContent=(W/100).toFixed(1)+' m';$('#ho').textContent=(H/100).toFixed(1)+' m';
- const x0=(440-W)/2,y0=250-H,nx=Math.ceil(W/z),ny=Math.ceil(H/z);
- r.innerHTML=`<defs><clipPath id="cl"><path d="M0 0h${W}v${H}H0z"/></clipPath></defs><path fill="#d3ddd6" d="M0 0h440v300H0z"/><g id="tl" clip-path="url(#cl)" transform="translate(${x0} ${y0})"></g><path fill="#17322d" d="M0 250h440v7H0z"/><path fill="#fbfdfb" d="M0 257h440v43H0z"/><path stroke="#c4d0c8" stroke-width="1.5" d="M110 257v43M220 257v43M330 257v43"/><g fill="none" stroke="#17322d" stroke-width="5" stroke-linecap="round"><path d="M220 249v-31q0-13 13-13t13 13v5"/><path d="M220 238h-9"/></g>`;
- const g=r.querySelector('#tl');for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)g.append(tile(x,y,z,pats[S.p][1](x,y)));
- const n=nx*ny,all=Math.ceil(n*1.1),b=Math.ceil(all/box);$('#boxes').textContent=b+(b>1?' boxes':' box');$('#detail').textContent=`${n} tiles on the wall and at least 10% spare, with ${box} tiles in a box.`;$('#price').textContent='€'+(b*cost).toLocaleString('en')}
-function paint(){const c=cols[S.c],d=document.documentElement.style;d.setProperty('--a',c[1]);d.setProperty('--b',c[2]);d.setProperty('--c',c[3])}
-$('#opts').addEventListener('input',e=>{const n=e.target.name;if(n){S[n]=+e.target.value;if(n=='c')paint();if(n=='p')wall()}room()});
+const sizes=[[10,50,45],[15,24,43],[20,12,35]],grout=[['Pale','#ddd8ca'],['Dark','#3c4643']];
+const S={p:0,c:0,z:1,g:0,ink:1,strokes:[],mine:null,fired:true,n:0};
+
+function art(g,s,base=S.p,strokes=S.strokes){const k=cols[S.c].slice(1);g.save();g.scale(s/100,s/100);g.beginPath();g.rect(0,0,100,100);g.clip();pats[base][1](g,k);g.lineCap=g.lineJoin='round';
+ for(const q of strokes){g.strokeStyle=k[q.c];g.lineWidth=q.w;g.beginPath();q.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(q.pts.length==1)g.lineTo(q.pts[0][0]+.01,q.pts[0][1]);g.stroke()}g.restore()}
+const canvas=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function fit(c,w,h){const W=Math.round(w*dpr),H=Math.round(h*dpr);if(c.width!=W||c.height!=H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return g}
+let one,four;
+function bake(R){one=canvas(R);art(one.getContext('2d'),R);four=canvas(R*2);const g=four.getContext('2d');for(const y of[0,1])for(const x of[0,1]){g.setTransform(x?-1:1,0,0,y?-1:1,x?2*R:0,y?2*R:0);g.drawImage(one,0,0)}}
+
+/* The big wall: every tile is lit on its own, so the glaze catches the light like handmade tiles do. */
+const W=$('#wall'),VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}',FS=`precision highp float;
+uniform vec2 res,light,org;uniform float t,wave,gloss,heat,dark;uniform sampler2D A,B;uniform vec3 gr;
+float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float bx(vec2 p,vec2 b,float s){vec2 d=smoothstep(b+s,b-s,abs(p));return d.x*d.y;}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/t,c=floor(p),f=p-c-.5;
+ float d=length(c+.5-org),k=clamp((wave-d*.075)/.6,0.,1.);k=k*k*(3.-2.*k);
+ float an=k*3.14159,co=cos(an),si=sin(an);
+ float x=f.x/max(abs(co),.02);float y=f.y*(1.+si*x*.45);
+ vec3 rec=gr*(.74+.09*n(p*18.)+.07*h(floor(gl_FragCoord.xy)));
+ vec2 q=vec2(x,y);float e=.5-max(abs(q.x),abs(q.y));
+ float seam=.014+.008*n(p*9.+c);
+ float on=smoothstep(seam,seam+.012,e);
+ vec2 uv=(mod(c,2.)+clamp(q+.5,.004,.996))/2.;
+ vec3 col=co<0.?texture2D(B,uv).rgb:texture2D(A,uv).rgb;
+ float r1=h(c+3.1),r2=h(c+7.7);
+ vec2 nn=(vec2(r1,r2)-.5)*.34+(vec2(n(p*2.6),n(p*2.6+9.))-.5)*.5;
+ float bev=smoothstep(.06,.0,e-seam);nn+=bev*normalize(q+1e-4)*.9*step(.0,e);
+ nn.x+=si*1.4*sign(co);
+ col*=.9+.17*h(c+1.7);col*=1.-.22*smoothstep(.14,.0,e);
+ col=mix(mix(col,vec3(.93,.9,.84),.42)*(.96+.07*n(p*70.)),col,gloss);
+ vec2 to=light/t-p;float dl=length(to);
+ float dif=.72+.42*exp(-dl*dl*.045)+dot(nn,to)/(1.+dl*1.6)*.5;
+ col*=dif;
+ vec2 w=to*.42+nn*1.9;float win=bx(w,vec2(.62,.8),.05)*(1.-bx(w,vec2(.045,2.),.02))*(1.-bx(w-vec2(0,.06),vec2(2.,.045),.02));
+ float sp=pow(max(0.,1.-length(to*.16+nn*1.1)),7.);
+ col+=gloss*(win*.32*(1.-bev)+sp*.2+bev*.10*max(0.,dot(normalize(nn+1e-4),normalize(to))));
+ vec3 o=mix(rec,col,on);
+ float up=1.-gl_FragCoord.y/res.y,a=heat*3.2-(1.-up)*.9-r1*.35;
+ float g=smoothstep(0.,.55,a)*(1.-smoothstep(1.05,1.95,a));
+ vec3 hot=mix(vec3(.75,.1,.02),vec3(1.,.72,.25),g*(.55+.45*n(p*2.+heat*4.)));
+ o=mix(o,hot*(.7+.5*on),g*.93);
+ gl_FragColor=vec4(o,1.);}`;
+let gl,U={},tex=[],prev,wave=9,org=[4,3],heat=0,gloss=1,L=[0,0],goal=[0,0],busy=false,seen=true,last=0,T=120;
+function start(){gl=W.getContext('webgl',{antialias:false,alpha:false});if(!gl)return false;const mk=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
+ gl.attachShader(pr,mk(gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn(gl.getProgramInfoLog(pr));gl=null;return false}
+ gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ for(const u of['res','light','org','t','wave','gloss','heat','A','B','gr'])U[u]=gl.getUniformLocation(pr,u);
+ tex=[0,1].map(i=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x});
+ gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);return true}
+function load(i,c){if(!gl)return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c)}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function draw(){const w=W.clientWidth,h=W.clientHeight,X=Math.round(w*dpr),Y=Math.round(h*dpr);
+ if(!gl){const g=W.getContext('2d');if(!g)return;W.width=X;W.height=Y;const s=T*dpr;for(let y=0;y<Y;y+=2*s)for(let x=0;x<X;x+=2*s)g.drawImage(four,x,y,2*s,2*s);return}
+ if(W.width!=X||W.height!=Y){W.width=X;W.height=Y}gl.viewport(0,0,X,Y);gl.uniform2f(U.res,X,Y);gl.uniform2f(U.light,L[0]*dpr,L[1]*dpr);gl.uniform2f(U.org,...org);gl.uniform1f(U.t,T*dpr);gl.uniform1f(U.wave,wave);gl.uniform1f(U.gloss,gloss);gl.uniform1f(U.heat,heat);gl.uniform3f(U.gr,...rgb(grout[S.g][1]));gl.drawArrays(gl.TRIANGLES,0,3)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||.016);last=now;let more=false;
+ if(wave<9){wave+=dt;more=true;if(wave>3)wave=9}
+ if(heat>0){heat+=dt/2.6;more=true;if(heat>.62)gloss=Math.min(1,gloss+dt*2.5);if(heat>=1){heat=0;gloss=1}}
+ else{const g=S.fired?1:0;if(Math.abs(gloss-g)>.01){gloss+=(g-gloss)*Math.min(1,dt*9);more=true}else gloss=g}
+ for(const i of[0,1]){const v=goal[i]-L[i];if(Math.abs(v)>.4){L[i]+=v*Math.min(1,dt*7);more=true}else L[i]=goal[i]}
+ draw();if(more&&seen)requestAnimationFrame(loop);else busy=false}
+function wake(){if(!busy&&seen){busy=true;last=performance.now();requestAnimationFrame(loop)}}
+
+/* Change the design with tiles flipping outwards from one spot */
+function change(fn,x=W.clientWidth*.75,y=W.clientHeight*.4){load(0,four);fn();all();org=[x/T,y/T];wave=calm?9:0;wake()}
+function live(){paint();load(0,four);wave=9;wake()}
+function paint(){bake(Math.max(96,Math.round(T*dpr)));load(1,four);const p=$('#pad'),s=p.clientWidth;art(fit(p,s,s),s)}
+function all(){const d=document.documentElement.style;cols[S.c].slice(1).forEach((c,i)=>d.setProperty('--'+'abc'[i],c));paint();rest()}
+function rest(){thumbs();room();steps();$('#undo').disabled=!S.strokes.length;const m=$('#mini');art(fit(m,72,72),72)}
+
+/* Painting */
+const pad=$('#pad');let cur=null,auto=0,wait=false;
+const at=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100]};
+const soon=()=>{if(!wait){wait=true;requestAnimationFrame(()=>{wait=false;live()})}};
+function own(){S.mine={p:S.p,strokes:S.strokes};S.fired=false;rest();sync()}
+pad.addEventListener('pointerdown',e=>{if(e.button)return;auto++;pad.setPointerCapture(e.pointerId);cur={c:S.ink,w:11,pts:[at(e)]};S.strokes=[...S.strokes,cur];S.fired=false;soon()});
+pad.addEventListener('pointermove',e=>{if(!cur)return;for(const v of(e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]))cur.pts.push(at(v));soon()});
+for(const n of['pointerup','pointercancel'])pad.addEventListener(n,()=>{if(cur){cur=null;own()}});
+$('#undo').onclick=()=>{auto++;S.strokes=S.strokes.slice(0,-1);live();own()};
+$('#clear').onclick=()=>{auto++;S.p=4;S.strokes=[];live();own()};
+function curve(){const e=[[rnd(15,85),0],[100,rnd(15,85)],[rnd(15,85),100],[0,rnd(15,85)]],i=Math.floor(rnd(0,4)),j=(i+Math.ceil(rnd(0,3)))%4,a=e[i],b=e[j],n=[[0,1],[-1,0],[0,-1],[1,0]],r=rnd(35,70),o=[];
+ for(let k=0;k<=1.001;k+=.04){const u=1-k,q=[a,[a[0]+n[i][0]*r,a[1]+n[i][1]*r],[b[0]+n[j][0]*r,b[1]+n[j][1]*r],b],w=[u*u*u,3*u*u*k,3*u*k*k,k*k*k];o.push([0,1].map(z=>q.reduce((s,p,m)=>s+p[z]*w[m],0)))}return o}
+$('#auto').onclick=()=>{const me=++auto,a=curve(),b=curve(),todo=[{c:1,w:26,pts:a},{c:0,w:9,pts:a},{c:2,w:15,pts:b},{c:1,w:16,pts:[[rnd(25,75),rnd(25,75)]]},{c:2,w:24,pts:[[rnd(0,1)<.5?0:100,rnd(0,1)<.5?0:100]]}];S.p=4;S.strokes=[];S.fired=false;
+ if(calm){S.strokes=todo;live();own();return}
+ let i=0,k=0;(function step(){if(me!=auto)return;const q=todo[i];if(!k)S.strokes=[...S.strokes,{c:q.c,w:q.w,pts:[]}];S.strokes.at(-1).pts.push(...q.pts.slice(k,k+2));k+=2;if(k>=q.pts.length){i++;k=0}live();if(i<todo.length)requestAnimationFrame(step);else own()})()};
+$('#fire').onclick=()=>{S.fired=true;if(calm||!gl){gloss=1;wake();return}if(!heat)heat=.001;wake()};
+const spot=e=>{const r=W.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+$('.hero').addEventListener('pointermove',e=>{goal=spot(e);wake()});
+W.addEventListener('click',e=>{auto++;change(()=>{S.c=(S.c+1)%4;sync()},...spot(e))});
+
+/* Planner */
+const pick=(id,n,a,f)=>$(id).innerHTML=a.map((v,i)=>`<label><input type="radio" name="${n}" value="${i}" aria-label="${v}" ${S[n]==i?'checked':''}>${f(i)}</label>`).join('');
+pick('#pats','p',['Arches','Leaves','Stars','Sails','Your own tile'],i=>`<canvas data-p="${i}"></canvas>`);
+pick('#cols','c',cols.map(c=>c[0]),i=>`<span class="sw">${cols[i].slice(1).map(c=>`<i style="background:${c}"></i>`).join('')}</span>`);
+pick('#sizes','z',sizes.map(z=>z[0]+' cm'),i=>`<span class="pill">${sizes[i][0]} cm</span>`);
+pick('#grs','g',grout.map(g=>g[0]),i=>`<span class="pill">${grout[i][0]}</span>`);
+pick('#lts','n',['Day','Evening'],i=>`<span class="pill">${['Day','Evening'][i]}</span>`);
+$('#inks').innerHTML=['Main glaze','Light glaze','Accent glaze'].map((n,i)=>`<label><input type="radio" name="ink" value="${i}" aria-label="${n}" ${i==1?'checked':''}><i style="background:var(--${'abc'[i]})"></i></label>`).join('');
+$('#inks').addEventListener('input',e=>S.ink=+e.target.value);
+const mine=()=>S.mine&&S.p==S.mine.p&&S.strokes==S.mine.strokes;
+function sync(){for(const[n,v]of[['p',mine()?4:S.p],['c',S.c]]){const r=$(`#opts input[name=${n}][value="${v}"]`);if(r)r.checked=true}}
+function thumbs(){$('#pats label:last-child').hidden=!S.mine;$('#pats label:last-child').style.display=S.mine?'':'none';document.querySelectorAll('#pats canvas').forEach((c,i)=>{const s=c.clientWidth;if(!s)return;i==4?art(fit(c,s,s),s,S.mine.p,S.mine.strokes):art(fit(c,s,s),s,i,[])})}
+function room(){const w=+$('#w').value,h=+$('#h').value,[z,box,cost]=sizes[S.z],c=$('#room'),cw=c.clientWidth,k=cw/440,g=fit(c,cw,cw*300/440);g.scale(k,k);
+ $('#wo').textContent=(w/100).toFixed(1)+' m';$('#ho').textContent=(h/100).toFixed(1)+' m';
+ const x0=(440-w)/2,y0=250-h,nx=Math.ceil(w/z),ny=Math.ceil(h/z);
+ g.fillStyle='#d3ddd6';g.fillRect(0,0,440,300);g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();
+ g.imageSmoothingQuality='high';for(let y=0;y<ny;y+=2)for(let x=0;x<nx;x+=2)g.drawImage(four,x0+x*z,y0+y*z,2*z,2*z);
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const v=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;g.fillStyle=v>.5?`rgba(255,255,255,${(v-.5)*.22})`:`rgba(0,0,0,${(.5-v)*.2})`;g.fillRect(x0+x*z,y0+y*z,z,z)}
+ g.strokeStyle=grout[S.g][1];g.lineWidth=.9;g.beginPath();for(let x=0;x<=nx;x++){g.moveTo(x0+x*z,y0);g.lineTo(x0+x*z,250)}for(let y=0;y<=ny;y++){g.moveTo(x0,y0+y*z);g.lineTo(x0+w,y0+y*z)}g.stroke();g.restore();
+ g.fillStyle='#17322d';g.fillRect(0,250,440,7);g.fillStyle='#fbfdfb';g.fillRect(0,257,440,43);g.strokeStyle='#c4d0c8';g.lineWidth=1.5;g.beginPath();for(const x of[110,220,330]){g.moveTo(x,257);g.lineTo(x,300)}g.stroke();
+ g.strokeStyle='#17322d';g.lineWidth=5;g.lineCap='round';g.stroke(new Path2D('M220 249v-31q0-13 13-13t13 13v5M220 238h-9'));
+ if(S.n){const m=canvas(440,300),l=m.getContext('2d');l.fillStyle='#46507a';l.fillRect(0,0,440,300);l.globalCompositeOperation='lighter';for(const x of[130,310]){const o=l.createRadialGradient(x,70,6,x,110,200);o.addColorStop(0,'rgb(200,172,104)');o.addColorStop(.35,'rgb(140,112,52)');o.addColorStop(.7,'rgb(48,34,8)');o.addColorStop(1,'rgb(0,0,0)');l.fillStyle=o;l.fillRect(0,0,440,300)}g.save();g.globalCompositeOperation='multiply';g.drawImage(m,0,0,440,300);g.restore()}
+ for(const x of[130,310]){g.strokeStyle='#17322d';g.lineWidth=1.2;g.beginPath();g.moveTo(x,0);g.lineTo(x,38);g.stroke();g.fillStyle='#17322d';g.fill(new Path2D(`M${x-17} 56q0-20 17-20t17 20z`));g.fillStyle=S.n?'#ffe2a8':'#fbfdfb';g.beginPath();g.ellipse(x,56,8,3.6,0,0,7);g.fill()}
+ $('#grab').style.left=(x0+w)*k+'px';$('#grab').style.top=y0*k+'px';
+ const n=nx*ny,b=Math.ceil(Math.ceil(n*1.1)/box);$('#boxes').textContent=b+(b>1?' boxes':' box');$('#detail').textContent=`${n} tiles on the wall and at least 10% spare, with ${box} tiles in a box.`;$('#price').textContent='€'+(b*cost).toLocaleString('en');
+ $('#with').textContent=`Your tile and your ${(w/100).toFixed(1)} by ${(h/100).toFixed(1)} m wall go with your question.`}
+$('#opts').addEventListener('input',e=>{const n=e.target.name,v=+e.target.value;if(n=='p')change(()=>{auto++;if(v==4){S.p=S.mine.p;S.strokes=S.mine.strokes}else{S.p=v;S.strokes=[]}});else if(n=='c')change(()=>S.c=v);else if(n){S[n]=v;room();wake()}else room()});
+const grab=$('#grab');grab.addEventListener('pointerdown',e=>{e.preventDefault();grab.setPointerCapture(e.pointerId);grab.on=true});
+grab.addEventListener('pointermove',e=>{if(!grab.on)return;const r=$('#room').getBoundingClientRect(),k=440/r.width;$('#w').value=((e.clientX-r.left)*k-220)*2;$('#h').value=250-(e.clientY-r.top)*k;room()});
+for(const n of['pointerup','pointercancel'])grab.addEventListener(n,()=>grab.on=false);
+
+/* Three small scenes with the visitor's own tile */
+function slab(g,x,y,s,h,hot){const q=s*.866;const side=(c,d)=>{g.fillStyle=c;g.fill(new Path2D(d))};side(hot?'#a32a0c':'#b98f6c',`M${x-q} ${y+s/2}l${q} ${s/2}v${h}l${-q} ${-s/2}z`);side(hot?'#d04a12':'#9b7455',`M${x} ${y+s}l${q} ${-s/2}v${h}l${-q} ${s/2}z`);
+ g.save();g.transform(.866*s/one.width,.5*s/one.width,-.866*s/one.width,.5*s/one.width,x,y);g.drawImage(one,0,0);if(hot){g.globalCompositeOperation='hard-light';const l=g.createLinearGradient(0,0,one.width,one.width);l.addColorStop(0,'rgba(255,196,70,.95)');l.addColorStop(1,'rgba(222,62,10,.92)');g.fillStyle=l;g.fillRect(0,0,one.width,one.width)}else{const l=g.createLinearGradient(0,0,one.width,one.width);l.addColorStop(.3,'rgba(255,255,255,0)');l.addColorStop(.42,'rgba(255,255,255,.38)');l.addColorStop(.52,'rgba(255,255,255,.38)');l.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(0,0,one.width,one.width)}g.restore()}
+function steps(){document.querySelectorAll('.steps canvas').forEach((c,i)=>{const w=c.clientWidth;if(!w)return;const g=fit(c,w,w*.75);g.scale(w/300,w/300);
+ g.fillStyle='#17322d1f';g.beginPath();g.ellipse(150,i==1?172:176,122,46,0,0,7);g.fill();
+ if(i==1){const l=g.createRadialGradient(150,118,10,150,118,106);l.addColorStop(0,'rgba(255,150,40,.6)');l.addColorStop(1,'rgba(255,150,40,0)');g.fillStyle=l;g.fillRect(0,0,300,225)}
+ if(i==2)for(let n=5;n>=0;n--)slab(g,150+[0,3,-2,2,-3,1][5-n],100-(5-n)*15,98,11);else slab(g,150,58,122,13,i==1)})}
+
 $('#msg').addEventListener('submit',e=>{e.preventDefault();$('#sent').textContent='This is a sample website, so your question was not sent anywhere.'});
-let last=0;new ResizeObserver(()=>{const w=$('#wall').clientWidth;if(w!==last){last=w;wall()}}).observe($('#wall'));
-paint();wall();room();
+
+/* Start: plain clay flips over into the first pattern */
+function size(){T=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t'));if(!goal[0]){goal=[W.clientWidth*.8,W.clientHeight*.3];L=[W.clientWidth*.35,-60]}}
+W.addEventListener('webglcontextlost',e=>e.preventDefault());W.addEventListener('webglcontextrestored',()=>{if(start()){load(0,four);load(1,four);draw()}});
+start();size();all();const clay=canvas(8),cg=clay.getContext('2d');cg.fillStyle='#d9b999';cg.fillRect(0,0,8,8);load(0,clay);org=[W.clientWidth/T,0];wave=calm?9:-.35;
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)wake()}).observe(W);
+let old=innerWidth;addEventListener('resize',()=>{if(old!=innerWidth){old=innerWidth;size();all();load(0,four);wake()}});
+wake();
 </script>
 </body>
 </html>
