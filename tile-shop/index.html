@@ -248,7 +248,7 @@ $('#auto').onclick=()=>{const me=++auto,a=curve(),b=curve(),todo=[{c:1,w:26,pts:
  let i=0,k=0;(function step(){if(me!=auto)return;const q=todo[i];if(!k)S.strokes=[...S.strokes,{c:q.c,w:q.w,pts:[]}];S.strokes.at(-1).pts.push(...q.pts.slice(k,k+2));k+=2;if(k>=q.pts.length){i++;k=0}live();if(i<todo.length)requestAnimationFrame(step);else own()})()};
 $('#fire').onclick=()=>{S.fired=true;if(calm||!gl){gloss=1;wake();return}if(!heat)heat=.001;wake()};
 const spot=e=>{const r=W.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-$('.hero').addEventListener('pointermove',e=>{goal=spot(e);wake()});
+$('.hero').addEventListener('pointermove',e=>{const p=spot(e);goal=[p[0],Math.min(p[1],W.clientHeight*.75)];wake()});
 W.addEventListener('click',e=>{auto++;change(()=>{S.c=(S.c+1)%4;sync()},...spot(e))});
 
 /* Planner */
