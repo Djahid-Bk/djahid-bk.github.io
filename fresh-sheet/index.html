@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresh Sheet, a free spreadsheet cleaner (demo)</title>
+<meta name="description" content="Drop in a messy CSV file and get a clean one back. Fixes spaces, dates, prices and repeated rows, and shows every change. Runs in your browser.">
+<meta property="og:title" content="Fresh Sheet, a free spreadsheet cleaner"><meta property="og:description" content="Drop in a messy CSV. See every fix. Download the clean one."><meta property="og:image" content="https://djahid-bk.github.io/fresh-sheet/share.jpg"><meta property="og:url" content="https://djahid-bk.github.io/fresh-sheet/"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3f8f'/%3E%3Cpath d='M5 11h22l-3 13H8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--air:#cfe0f5;--ink:#14264f;--blue:#1d3f8f;--linen:#fbfcff;--thread:#c9303b;--mark:#bfe8d2;--look:#ffe08a;--line:#c3cfe4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--air);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+h1,h2,.b{font-family:Gabarito,system-ui,sans-serif}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--thread);outline-offset:3px}
+.note{margin:0;padding:.55rem clamp(1rem,4vw,3rem);background:var(--ink);color:#fff;font-size:.92rem}
+main{padding:clamp(1.4rem,4vw,3rem);max-width:1500px;margin:auto}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.5rem 4rem;align-items:end;margin-bottom:2.6rem}
+h1{font-size:clamp(2.7rem,6.6vw,5.8rem);line-height:.93;letter-spacing:-.035em;margin:0;font-weight:800;text-wrap:balance}
+.top p{margin:0 0 1rem;max-width:44ch;font-size:1.12rem}
+.acts{display:flex;flex-wrap:wrap;gap:.7rem}
+.b{border:0;border-radius:99px;padding:.75rem 1.35rem;font-weight:700;font-size:1.05rem;cursor:pointer;background:#fff;min-height:48px}
+.b.p{background:var(--blue);color:#fff}.b:hover{filter:brightness(.95)}.b.p:hover{filter:brightness(1.15)}
+.work{display:grid;grid-template-columns:310px minmax(0,1fr);gap:0 2.2rem;align-items:start}
+.label{background:var(--linen);padding:1.5rem 1.2rem 1.1rem;position:relative;outline:2px dashed var(--thread);outline-offset:-9px;border-radius:4px;box-shadow:0 14px 28px -18px #14264f88}
+.label h2{margin:.2rem .5rem .6rem;font-size:1.35rem;line-height:1.1}
+.rule{display:grid;grid-template-columns:38px 1fr auto;gap:.7rem;align-items:center;width:100%;border:0;background:none;text-align:left;padding:.5rem;cursor:pointer;min-height:50px;border-radius:6px}
+.rule:hover{background:#e6eefb}.rule svg{width:36px;height:32px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rule .x{stroke:var(--thread);opacity:0}.rule[aria-pressed=false]{color:#5b6885}.rule[aria-pressed=false] .x{opacity:1}
+.rule b{font-variant-numeric:tabular-nums;font-size:1.05rem}
+.ord{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem .5rem;font-size:.95rem;flex-wrap:wrap}
+.ord select{padding:.4rem;border:2px solid var(--line);border-radius:6px;background:#fff;min-height:42px;max-width:100%}
+.sheet{min-width:0;position:relative}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:.9rem;min-height:48px}
+.bar p{margin:0;flex:1 1 15rem;font-weight:600}
+.view{background:none;border:0;border-bottom:2px solid;padding:.5rem 0;cursor:pointer;min-height:44px}
+.cloth{background:var(--linen);overflow:auto;max-height:72vh;position:relative;border-radius:3px;box-shadow:0 26px 40px -30px #14264faa}
+table{border-collapse:collapse;width:100%;font-size:.98rem}
+th,td{padding:.55rem .85rem;text-align:left;white-space:pre;border-bottom:1px solid var(--line);max-width:300px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:var(--blue);color:#fff;font-weight:700;z-index:2}
+tbody tr{transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.crease tbody tr{transform:rotate(var(--r)) translate(var(--x),var(--y))}
+td.c{background:var(--mark);cursor:help}td.l{background:var(--look);font-weight:700}
+tr.gone td{color:#6b7690;text-decoration:line-through;background:#edf0f6}
+tr.gone td:first-child::after{content:attr(data-w);display:inline-block;margin-left:.6em;text-decoration:none;background:var(--thread);color:#fff;padding:0 .5em;border-radius:3px;font-size:.82rem}
+#iron{position:absolute;width:132px;left:0;top:0;opacity:0;pointer-events:none;z-index:4;filter:drop-shadow(0 12px 9px #14264f55)}
+.key{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin:.9rem 0 0;padding:0;list-style:none;font-size:.95rem}
+.key i{display:inline-block;width:1.1em;height:1.1em;border-radius:3px;vertical-align:-.18em;margin-right:.4em}
+.drag .cloth{outline:4px dashed var(--thread);outline-offset:6px}
+footer{padding:1.6rem clamp(1.4rem,4vw,3rem) 2.4rem;max-width:1500px;margin:auto}footer p{max-width:70ch;margin:.3rem 0}
+@media(max-width:900px){.top,.work{grid-template-columns:minmax(0,1fr)}.sheet{order:-1;margin-bottom:1.6rem}.cloth{max-height:58vh}#iron{width:92px}.top{margin-bottom:1.6rem}}
+@media(prefers-reduced-motion:reduce){tbody tr{transition:none}}
+</style></head><body>
+<p class="note">Working demo. The starting data is made up.</p>
+<main>
+<div class="top"><h1>Your sheet is a mess. Press it.</h1>
+<div><p>Drop in a CSV file. It fixes the usual trouble, marks every cell it touched, and leaves anything it isn't sure about for you. Your file stays in this browser.</p>
+<div class="acts"><button class="b p" id="go">Press this sheet</button><button class="b" id="open">Open my CSV</button><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden aria-label="CSV file"></div></div></div>
+<div class="work">
+<section class="label" aria-label="Cleaning rules"><h2>Care instructions</h2><div id="rules"></div>
+<div class="ord" id="ord" hidden><label for="dm">03/04 means</label><select id="dm"><option value="d">3 April</option><option value="m">March 4</option></select></div></section>
+<section class="sheet" id="sheet"><div class="bar"><p id="sum" role="status"></p><button class="view" id="view" hidden>See the original</button><button class="b p" id="save" hidden>Download clean CSV</button></div>
+<div class="cloth crease" id="cloth" tabindex="0" role="region" aria-label="Spreadsheet"><table id="t"></table></div>
+<svg id="iron" viewBox="0 0 132 92" aria-hidden="true"><path d="M8 78C10 46 40 34 74 34h38l12 44z" fill="#c9303b"/><path d="M38 38C42 12 62 8 84 8h20c10 0 12 8 12 26" fill="none" stroke="#14264f" stroke-width="11" stroke-linecap="round"/><path d="M4 78h124v8H4z" fill="#e8eef8" stroke="#14264f" stroke-width="2"/><circle cx="86" cy="56" r="9" fill="#fff"/></svg>
+<ul class="key" id="key" hidden><li><i style="background:var(--mark)"></i>Changed. Hover or tap to see what it was</li><li><i style="background:var(--look)"></i>Not sure, please check</li></ul></section>
+</div></main>
+<footer><p>Works on CSV files up to 20,000 rows. It shows the first 200 on screen and cleans them all. A real job usually needs rules made for that one file; this demo covers the common ones.</p></footer>
+<script>
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SAMPLE=`Customer,Email,Phone,Joined,City,Spent
+  amira haddad ,Amira.H@Example.com,555 0101,14/02/2026,leeds,"£1,240.50"
+TOM WEAVER,tom@example.com ,555 0102,2026-02-17,Leeds,£89
+Priya  Nair,PRIYA@EXAMPLE.COM,555 0103,3 Mar 2026,YORK,"1.105,00 £"
+amira haddad,amira.h@example.com,555 0101,14/02/2026,Leeds,1240.50
+,,,,,
+Jonas Beck,jonas@example.com,555 0104,03/04/2026,Hull,£ 312.9
+lucy okoro,Lucy@Example.com,555 0105,28/03/2026,  hull,£45.00
+Sam Reyes,sam@example.com,555 0106,next week,York,£67.25
+MARTA SILVA,marta@example.com,555 0107,"April 9, 2026",leeds,"£2,010"
+Owen Pike,owen@example.com,555 0108,11/04/2026,York,ask Dana
+Tom Weaver,tom@example.com,555 0102,17/02/2026,Leeds,£89.00
+,,,,,
+Nadia Cole,NADIA@example.com,555 0109,19.04.2026,Hull,£150`;
+const S=(d)=>`<svg viewBox="0 0 38 34" aria-hidden="true">${d}<path class="x" d="M5 4l28 26M33 4L5 30"/></svg>`;
+const R=[
+['trim','Extra spaces',S('<path d="M4 9l4 19h22l4-19M4 12c5-4 7 4 12 0s8 4 18 0"/>')],
+['name','Names in CAPS or lowercase',S('<path d="M19 4l15 26H4z"/>')],
+['mail','Emails in lowercase',S('<rect x="6" y="4" width="26" height="26"/><circle cx="19" cy="17" r="9"/>')],
+['date','Dates in one style',S('<path d="M4 27c1-11 11-13 28-13l3 13zM14 14c1-6 5-7 15-7"/>')],
+['money','Prices as plain numbers',S('<circle cx="19" cy="17" r="13"/><path d="M14 12h10M19 12v11"/>')],
+['blank','Empty rows',S('<rect x="6" y="4" width="26" height="26"/><path d="M11 17h16"/>')],
+['dupe','Repeated rows',S('<rect x="5" y="4" width="20" height="20"/><path d="M12 30h21V10"/>')]];
+const on=Object.fromEntries(R.map(r=>[r[0],true]));let head=[],rows=[],out=[],pressed=false,orig=false,fname='sample',busy=false;
+function parse(t){t=t.replace(/^\uFEFF/,'');const l=t.split(/\r?\n/)[0],d=[',',';','\t'].sort((a,b)=>l.split(b).length-l.split(a).length)[0];
+ const o=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const k=t[i];if(q){if(k=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=k}
+ else if(k=='"'&&c.trim()=='')q=true,c='';else if(k==d)r.push(c),c='';else if(k=='\n')r.push(c.replace(/\r$/,'')),o.push(r),r=[],c='';else c+=k}
+ if(c||r.length)r.push(c.replace(/\r$/,'')),o.push(r);return o}
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+function mk(y,m,d){y=+y;m=+m;d=+d;if(y<100)y+=y<70?2000:1900;const t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()==m-1&&t.getUTCDate()==d&&m>0?t.toISOString().slice(0,10):null}
+const slash=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})$/;
+function date(s,o){s=s.trim();let m;if(m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/))return mk(m[1],m[2],m[3]);
+ if(m=s.match(slash)){if(+m[1]>12)return mk(m[3],m[2],m[1]);if(+m[2]>12)return mk(m[3],m[1],m[2]);return o=='m'?mk(m[3],m[1],m[2]):mk(m[3],m[2],m[1])}
+ if(m=s.match(/^(\d{1,2})(?:st|nd|rd|th)?[ \-]([a-z]{3,9})\.?,?[ \-](\d{4})$/i)){const i=MON.indexOf(m[2].slice(0,3).toLowerCase());return i<0?null:mk(m[3],i+1,m[1])}
+ if(m=s.match(/^([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/i)){const i=MON.indexOf(m[1].slice(0,3).toLowerCase());return i<0?null:mk(m[3],i+1,m[2])}return null}
+function money(s){let v=s.replace(/[\s\u00a0]/g,'').replace(/^(-?)(?:[$£€]|USD|EUR|GBP)|(?:[$£€]|USD|EUR|GBP)$/gi,'$1');if(!/^-?\d[\d.,]*$/.test(v))return null;
+ const a=v.lastIndexOf(','),b=v.lastIndexOf('.');if(a>=0&&b>=0){const dec=a>b?',':'.',th=dec==','?'.':',';v=v.split(th).join('').replace(dec,'.')}
+ else if(a>=0||b>=0){const c=a>=0?',':'.',p=v.split(c);v=p.length>2||(c==','&&p[1].length==3)?p.join(''):p.join('.')}
+ const n=Number(v);return Number.isFinite(n)?n.toFixed(2):null}
+const isMail=s=>/^\S+@\S+\.\S+$/.test(s);
+const cap=s=>s.toLowerCase().replace(/(^|[\s'\-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+function kinds(){return head.map((h,c)=>{const v=rows.map(r=>(r[c]||'').trim()).filter(Boolean),n=v.length||1,p=f=>v.filter(f).length/n;
+ if(p(isMail)>.6)return'mail';if(p(x=>date(x,'d')||date(x,'m'))>.6)return'date';
+ if(p(x=>money(x)!=null)>.6&&v.some(x=>/[$£€]|\d[.,]\d/.test(x))&&!v.some(x=>/^0\d/.test(x)))return'money';
+ if(p(x=>/^[\p{L}][\p{L}\s'.\-]*$/u.test(x)&&x.length<40)>.8&&/name|customer|client|contact|city|town|country|person|supplier/i.test(h))return'name';return''})}
+function clean(){const k=kinds(),n=Object.fromEntries(R.map(r=>[r[0],0])),seen=new Set(),dm=$('dm').value;let amb=false,look=0;
+ out=rows.map(r=>{const o={cells:[],ch:[],look:[],gone:''};head.forEach((h,c)=>{const a=r[c]||'';let v=a;
+  if(on.trim){const w=v.replace(/\u00a0/g,' ').trim().replace(/ {2,}/g,' ');if(w!==v)n.trim++,v=w}
+  const t=v.trim();if(t){
+  if(on.name&&k[c]=='name'&&/\p{L}{2}/u.test(t)&&(t==t.toLowerCase()||(t==t.toUpperCase()&&t.length>3))){v=cap(v);n.name++}
+  if(on.mail&&k[c]=='mail'&&v!==v.toLowerCase()){v=v.toLowerCase();n.mail++}
+  if(k[c]=='date'){const m=t.match(slash);if(m&&+m[1]<13&&+m[2]<13&&m[1]!=m[2])amb=true;if(on.date){const w=date(t,dm);if(!w)o.look[c]=1;else if(w!==v)v=w,n.date++}}
+  if(on.money&&k[c]=='money'){const w=money(t);if(w==null)o.look[c]=1;else if(w!==v)v=w,n.money++}}
+  if(v!==a)o.ch[c]=a;o.cells[c]=v});
+  if(o.cells.every(x=>!x.trim())){if(on.blank)o.gone='empty',n.blank++}
+  else{const key=JSON.stringify(o.cells.map(x=>x.toLowerCase()));if(seen.has(key)){if(on.dupe)o.gone='repeat',n.dupe++}else seen.add(key)}
+  if(!o.gone)look+=o.look.filter(Boolean).length;return o});
+ $('ord').hidden=!amb;return{n,look}}
+let last;
+function draw(){last=clean();const show=pressed&&!orig,t=$('t');t.textContent='';
+ const hr=t.createTHead().insertRow();head.forEach(h=>{const e=document.createElement('th');e.scope='col';e.textContent=h||' ';hr.append(e)});
+ const b=t.createTBody();rows.slice(0,200).forEach((r,i)=>{const tr=b.insertRow(),o=out[i];tr.style.cssText=`--r:${Math.sin(i*7.3)*.75}deg;--x:${Math.sin(i*3.1)*7}px;--y:${Math.cos(i*5.7)*2}px`;
+  if(show&&o.gone)tr.className='gone';head.forEach((h,c)=>{const td=tr.insertCell();td.textContent=show?o.cells[c]:(r[c]||'');
+  if(show&&!c&&o.gone)td.dataset.w=o.gone;if(show&&!o.gone){if(o.look[c])td.className='l',td.title='Could not read this one';else if(o.ch[c]!=null){td.className='c';td.title='Was: “'+o.ch[c]+'”';td.dataset.o=o.ch[c]}}})});
+ $('cloth').classList.toggle('crease',!show);
+ $('rules').querySelectorAll('.rule').forEach(e=>{e.setAttribute('aria-pressed',on[e.dataset.k]);e.lastElementChild.textContent=on[e.dataset.k]?(pressed?last.n[e.dataset.k]:''):'off'});
+ const kept=out.filter(o=>!o.gone).length,total=Object.values(last.n).reduce((a,b)=>a+b,0);
+ $('sum').textContent=!pressed?`${rows.length} rows, not cleaned yet`:orig?'This is the original':`${total} ${total==1?'fix':'fixes'}. ${kept} of ${rows.length} rows kept.${last.look?` ${last.look} ${last.look==1?'cell needs':'cells need'} your eyes.`:''}`;
+ $('view').hidden=$('save').hidden=!pressed;$('key').hidden=!show;$('view').textContent=orig?'See the clean one':'See the original'}
+$('rules').innerHTML=R.map(r=>`<button class="rule" data-k="${r[0]}" aria-pressed="true">${r[2]}<span>${r[1]}</span><b></b></button>`).join('');
+$('rules').onclick=e=>{const b=e.target.closest('.rule');if(!b||busy)return;on[b.dataset.k]=!on[b.dataset.k];orig=false;pressed=true;draw()};
+$('dm').onchange=draw;$('view').onclick=()=>{orig=!orig;draw()};
+$('t').onclick=e=>{const d=e.target.dataset;if(d&&d.o!=null)$('sum').textContent='Was: “'+d.o+'”'};
+$('go').onclick=()=>{if(busy)return;const cl=$('cloth');if(innerWidth<900)$('sheet').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+ if(calm){pressed=true;orig=false;return draw()}
+ busy=true;pressed=false;orig=false;draw();cl.scrollTop=0;const top=cl.offsetTop,h=cl.clientHeight-50,w=cl.clientWidth-90,I=$('iron'),t0=performance.now(),D=1900,P=3;
+ const trs=[...$('t').tBodies[0].rows];(function f(now){const p=Math.min(1,(now-t0)/D),s=p*P,l=s%1,lane=Math.floor(s),y=top+h*Math.min(1,p*1.02)-20,x=w*(lane%2?1-l:l);
+  I.style.opacity=p<1?1:0;I.style.transform=`translate(${x}px,${y}px) scaleX(${lane%2?1:-1})`;
+  trs.forEach(r=>{if(r.offsetTop<h*p+20)r.style.transform='none'});
+  if(p<1)requestAnimationFrame(f);else{busy=false;pressed=true;draw()}})(t0)};
+function load(text,name){const p=parse(text);if(p.length<2){$('sum').textContent='That file has no rows I can read. Try a CSV with a header row.';return}
+ head=p[0].map(x=>x.trim());rows=p.slice(1,20001);const w=Math.max(head.length,...rows.slice(0,500).map(r=>r.length));while(head.length<w)head.push('Column '+(head.length+1));
+ if(p[p.length-1].length==1&&!p[p.length-1][0])rows.pop();fname=name;pressed=orig=false;draw();if(p.length>20001)$('sum').textContent='Only the first 20,000 rows were loaded.'}
+async function take(f){if(!f)return;if(/\.xlsx?$/i.test(f.name)){$('sum').textContent='That is an Excel file. In Excel choose Save as, then CSV, and open that one.';return}
+ if(f.size>2e7){$('sum').textContent='That file is over 20 MB, which is too big for this demo.';return}load(await f.text(),f.name.replace(/\.\w+$/,''))}
+$('open').onclick=()=>$('file').click();$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+let dc=0;addEventListener('dragenter',e=>{e.preventDefault();dc++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dc<1)document.body.classList.remove('drag')});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('drag');take(e.dataTransfer.files[0])});
+const csv=()=>{const q=x=>/[",\r\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;return[head,...out.filter(o=>!o.gone).map(o=>o.cells)].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv()],{type:'text/csv'}));a.download=fname+' clean.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+load(SAMPLE,'sample');window.FS={csv,load,get out(){return out},get last(){return last}};
+</script></body></html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postmark Lane Fencing (sample website)</title>
+<meta name="description" content="Sample website for a made-up fence builder. Drag the corners of a 3D garden, choose a fence and see the parts and price change.">
+<meta property="og:title" content="Plan a fence in 3D (sample website)"><meta property="og:description" content="Drag the corners. The parts list and price follow."><meta property="og:image" content="https://djahid-bk.github.io/fence-planner/share.jpg"><meta property="og:url" content="https://djahid-bk.github.io/fence-planner/"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f5c53a'/%3E%3Cpath d='M5 28V10l3-4 3 4v18zM13 28V10l3-4 3 4v18zM21 28V10l3-4 3 4v18z' fill='%23263a2b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#bfe0ea;--pine:#20382a;--tag:#f5c53a;--paper:#fff;--grass:#7fa650}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--pine);background:var(--sky);font:500 17px/1.45 "Rethink Sans",system-ui,sans-serif}
+button,select{font:inherit;color:inherit}:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}
+.note{margin:0;background:var(--pine);color:#fff;padding:.5rem clamp(1rem,3vw,2.2rem);font-size:.92rem}
+.stage{position:relative;height:calc(100svh - 38px);min-height:640px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+.view{user-select:none;-webkit-user-select:none}.say{position:absolute;left:clamp(1rem,3vw,2.2rem);top:1.5rem;max-width:min(560px,46vw);pointer-events:none}
+.say p{margin:0;font-weight:700}.say h1{font-size:clamp(2.4rem,4.3vw,4.2rem);line-height:.95;letter-spacing:-.04em;font-weight:800;margin:.5rem 0 0;text-wrap:balance}
+.h{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;background:none;cursor:move;touch-action:none;padding:0}
+.h::before{content:"";position:absolute;inset:10px;background:var(--tag);border:3px solid var(--pine);border-radius:50%;transition:inset .15s}.h:hover::before,.h:active::before{inset:5px}
+.len{position:absolute;left:0;top:0;pointer-events:none;background:var(--pine);color:#fff;padding:0 .45em;font-size:.88rem;font-weight:700;border-radius:3px;white-space:nowrap}
+.tag{position:absolute;right:clamp(1rem,3vw,2.2rem);top:1.5rem;bottom:1.5rem;width:350px;background:var(--paper);padding:1.3rem 1.4rem;overflow:auto;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%,0 26px)}
+.tag h2{font-size:1rem;margin:.8rem 0 .3rem}.tag h2:first-child{margin-top:0;padding-left:14px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}.ch.four{grid-template-columns:repeat(4,1fr)}
+.ch button{border:2px solid #cdd6cd;background:#fff;border-radius:5px;padding:.5rem .3rem;cursor:pointer;min-height:44px;font-weight:700;font-size:.97rem}
+.ch button:hover{border-color:var(--pine)}.ch button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.sw{display:flex;align-items:center;gap:.5rem;justify-content:flex-start;padding-left:.7rem!important}.sw i{width:1.2em;height:1.2em;border-radius:50%;border:1px solid #0004;flex:none}
+select{width:100%;padding:.6rem;border:2px solid #cdd6cd;border-radius:5px;background:#fff;min-height:46px}
+.parts{margin:1rem 0 0;padding:.8rem 0 0;border-top:3px solid var(--pine);display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem}
+.parts dt,.parts dd{margin:0}.parts dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.price{background:var(--tag);margin:.9rem -1.4rem 0;padding:.7rem 1.4rem;display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.price b{font-size:2.3rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.small{font-size:.92rem;margin:.7rem 0}.do{display:flex;gap:.5rem}.do button{flex:1;border:0;background:var(--pine);color:#fff;border-radius:5px;min-height:48px;font-weight:700;cursor:pointer}.do button+button{background:#dfe8df;color:var(--pine)}
+.gate{position:absolute;left:clamp(1rem,3vw,2.2rem);bottom:1.5rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;max-width:50vw}
+.gate button{border:0;background:var(--pine);color:#fff;font-weight:700;padding:.7rem 1.2rem;border-radius:5px;cursor:pointer;min-height:48px}.gate span{font-weight:700;color:#fff;text-shadow:0 1px 5px #14261b}
+.err{position:absolute;inset:40% 40% auto 5%;font-weight:700}
+@media(max-width:900px){.stage{height:auto;min-height:0;overflow:visible}.view{position:relative;height:74svh;min-height:480px;overflow:hidden}.say{max-width:88vw;top:1rem}.say h1{font-size:2.35rem}.tag{position:static;width:auto;clip-path:none}.gate{max-width:92vw;bottom:1rem}}
+@media(min-width:901px){.view{position:absolute;inset:0}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head><body>
+<p class="note">Sample website for a made-up company. Prices are examples.</p>
+<main class="stage"><div class="view" id="view"><canvas id="c" aria-label="3D garden with a fence, a house and a dog" role="img"></canvas>
+<div class="say"><p>Postmark Lane Fencing</p><h1>Pull the corners. We'll build that.</h1></div>
+<div id="hs"></div><div class="gate"><button id="g">Open the gate</button><span id="dog" role="status">Biscuit is on patrol.</span></div></div>
+<section class="tag" aria-label="Fence choices"><h2>Fence</h2><div class="ch" id="st"></div><h2>Height</h2><div class="ch four" id="ht"></div><h2>Colour</h2><div class="ch" id="co"></div>
+<h2><label for="gs">Gate goes on the</label></h2><select id="gs"><option value="0">left of the house</option><option value="1">left side</option><option value="2" selected>far side</option><option value="3">right side</option><option value="4">right of the house</option></select>
+<dl class="parts" id="pl"></dl><div class="price"><span>About</span><b id="pr"></b></div>
+<p class="small">A real quote needs a visit: slopes, old fences and hard ground change the price.</p><div class="do"><button id="cp">Copy my plan</button><button id="pic">Save picture</button></div></section></main>
+<script type="module">
+import * as T from 'three';
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ST={privacy:['Privacy',46],picket:['Picket',38],slat:['Flat slat',58],rail:['Ranch rail',24]},HT=[.9,1.2,1.5,1.8],CO={Cedar:'#b9783f','Dark oak':'#5b3d2a','Soft white':'#f1eee4',Sage:'#7d9279'};
+const s={st:'privacy',h:1.5,co:'Cedar',gate:2,open:false};
+const V=(x,z)=>new T.Vector3(x,0,z),P=[V(-4,-2),V(-8,-2),V(-8,9),V(8,9),V(8,-2),V(4,-2)];
+const B=[0,[-13,-5,-5,2],[-13,-1.5,5,15],[1.5,13,5,15],[5,13,-5,2]],NAME=['','Corner by the house, left','Far corner, left','Far corner, right','Corner by the house, right'];
+let ren;try{ren=new T.WebGLRenderer({canvas:$('c'),antialias:true})}catch(e){$('view').insertAdjacentHTML('beforeend','<p class="err">This browser cannot show the 3D garden. The price list still works.</p>')}
+const sc=new T.Scene();sc.background=new T.Color('#bfe0ea');sc.fog=new T.Fog('#bfe0ea',45,95);const cam=new T.PerspectiveCamera(36,1,.1,200);
+sc.add(new T.HemisphereLight('#e6f6ff','#6d8a45',1.9));const sun=new T.DirectionalLight('#fff0cf',3.1);sun.position.set(-14,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sc.add(sun);
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.85,...o}),box=new T.BoxGeometry(1,1,1);
+const add=(g,m,x,y,z,sx=1,sy=1,sz=1,p=sc)=>{const e=new T.Mesh(g,m);e.position.set(x,y,z);e.scale.set(sx,sy,sz);e.castShadow=e.receiveShadow=true;p.add(e);return e};
+const lawn=add(new T.CircleGeometry(90,48),M('#7fa650'),0,0,0);lawn.rotation.x=-Math.PI/2;lawn.castShadow=false;
+// mown stripes inside the garden
+const stripe=new T.Mesh(new T.BufferGeometry(),M('#8fb85c',{polygonOffset:true,polygonOffsetFactor:-1}));stripe.receiveShadow=true;stripe.position.y=.012;sc.add(stripe);
+const wall=M('#f2e2cd'),roofM=M('#9c4a37'),trim=M('#fff'),glass=M('#3b5c6d',{roughness:.2});
+add(box,wall,0,1.6,-4,8,3.2,5);{const sh=new T.Shape();sh.moveTo(-2.9,0);sh.lineTo(0,2.1);sh.lineTo(2.9,0);const r=add(new T.ExtrudeGeometry(sh,{depth:8.6,bevelEnabled:false}),roofM,-4.3,3.2,-4);r.rotation.y=Math.PI/2}
+add(box,M('#8a4331'),2.4,5.2,-4.6,.7,1.6,.7);add(box,trim,0,1.15,-1.49,1.35,2.3,.06);add(box,M('#2f5a4b'),0,1.1,-1.46,1.1,2.1,.06);add(box,M('#d8cbb5'),0,.06,-.9,2.4,.12,1.3);
+for(const x of[-2.6,2.6]){add(box,trim,x,1.75,-1.49,1.7,1.4,.06);add(box,glass,x,1.75,-1.46,1.45,1.15,.06);add(box,trim,x,1.75,-1.43,.07,1.15,.06)}
+const leaf=[M('#4f7f3f',{flatShading:true}),M('#6a9445',{flatShading:true})],ico=new T.IcosahedronGeometry(1,1),cyl=new T.CylinderGeometry(.16,.22,1,7),bark=M('#6b4b34');
+[[-19,3,1.2],[12,-8,1.5],[18,9,1.2],[8,-13,1.7],[14,-15,2],[-21,16,1.3],[22,18,1.4],[19,-3,1.1]].forEach(([x,z,k],i)=>{add(cyl,bark,x,k*.8,z,k,k*1.7,k);add(ico,leaf[i%2],x,k*2.4,z,k*1.25,k*1.45,k*1.25);add(ico,leaf[1-i%2],x+k*.7,k*1.9,z+.3,k*.8,k*.8,k*.8)});
+// fence, drawn with instances so dragging stays quick
+const wood=M('#b9783f'),postM=M('#b9783f'),pg=(()=>{const h=new T.Shape();h.moveTo(-.5,0);h.lineTo(.5,0);h.lineTo(.5,.9);h.lineTo(0,1);h.lineTo(-.5,.9);const g=new T.ExtrudeGeometry(h,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g})();
+const inst=(g,m,n)=>{const e=new T.InstancedMesh(g,m,n);e.castShadow=e.receiveShadow=true;e.frustumCulled=false;sc.add(e);return e};
+const boards=inst(box,wood,3000),pickets=inst(pg,wood,1500),posts=inst(box,postM,120),caps=inst(new T.ConeGeometry(.75,1,4,1).rotateY(Math.PI/4),postM,120);
+const gate=new T.Group();sc.add(gate);const O=new T.Object3D(),tone=new T.Color();let cnt,parts={},gateAt=V(0,0),gateIn=V(0,0);
+function put(m,k,x,y,z,ry,sx,sy,sz){O.position.set(x,y,z);O.rotation.set(0,ry,0);O.scale.set(sx,sy,sz);O.updateMatrix();const i=cnt[k]++;m.setMatrixAt(i,O.matrix);tone.setScalar(.9+.16*(Math.sin(i*12.9898)*43758.5%1+1)%1*.6);m.setColorAt(i,tone)}
+function fill(a,b,out){const L=a.distanceTo(b),d=b.clone().sub(a).normalize(),ry=-Math.atan2(d.z,d.x),h=s.h;const at=(t,o=0)=>[a.x+d.x*t-d.z*o,a.z+d.z*t+d.x*o];
+ const bar=(t,y,w,hh,o=0,th=.03)=>{const[x,z]=at(t,o);out(boards,'b',x,y,z,ry,w,hh,th)};
+ if(s.st=='rail'){for(const f of[.3,.62,.94])bar(L/2,h*f,L,.13,0,.05);parts.rails+=3}
+ else if(s.st=='slat'){const n=Math.floor(h/.13);for(let i=0;i<n;i++)bar(L/2,.12+i*.13,L,.1);parts.boards+=n}
+ else{bar(L/2,h*.22,L,.08,-.04,.05);bar(L/2,h*.8,L,.08,-.04,.05);parts.rails+=2;const step=s.st=='picket'?.17:.145,w=s.st=='picket'?.09:.138,n=Math.max(1,Math.round(L/step));parts.boards+=n;
+  for(let i=0;i<n;i++){const t=(i+.5)*L/n,[x,z]=at(t);if(s.st=='picket')out(pickets,'k',x,.06,z,ry,w,h-.06,.025);else out(boards,'b',x,.05+(h-.05)/2,z,ry,Math.min(w,L/n-.006),h-.05,.025)}}}
+function post(p,ry){const h=s.h+.1;put(posts,'p',p.x,h/2,p.z,ry,.11,h,.11);O.position.set(p.x,h+.035,p.z);O.scale.set(.11,.07,.11);O.updateMatrix();caps.setMatrixAt(cnt.p-1,O.matrix)}
+const lens=()=>P.slice(1).map((p,i)=>p.distanceTo(P[i])),GW=1.1;
+function build(){cnt={b:0,k:0,p:0};parts={boards:0,rails:0,panels:0};const L=lens();gate.clear();let g=s.gate,has=L[g]>GW+.4;
+ for(let r=0;r<5;r++){const a=P[r],b=P[r+1],d=b.clone().sub(a).normalize(),ry=-Math.atan2(d.z,d.x);const spans=r==g&&has?[[0,(L[r]-GW)/2],[(L[r]+GW)/2,L[r]]]:[[0,L[r]]];
+  spans.forEach(([f,t],si)=>{const n=Math.max(1,Math.ceil((t-f)/2.4));parts.panels+=n;for(let i=0;i<n;i++){const q=f+(t-f)*i/n,e=f+(t-f)*(i+1)/n;const A=a.clone().addScaledVector(d,q),C=a.clone().addScaledVector(d,e);fill(A.clone().addScaledVector(d,.055),C.clone().addScaledVector(d,-.055),put);if(i||r==0||si)post(A,ry);else if(r)post(A,ry);if(i==n-1&&(r==4&&si==spans.length-1||spans.length==2&&!si))post(C,ry)}});
+  if(r==g&&has){const h0=a.clone().addScaledVector(d,(L[r]-GW)/2+.07);gate.position.copy(h0);gate.userData.ry=ry;gateAt=a.clone().addScaledVector(d,L[r]/2);const inn=new T.Vector3(d.z,0,-d.x);if(inn.dot(V(0,3).sub(gateAt))<0)inn.negate();gateIn=gateAt.clone().addScaledVector(inn,1.4);gate.userData.dir=new T.Vector3(-Math.sin(ry),0,-Math.cos(ry)).dot(inn)>0?-1:1;
+   const W=GW-.14,save={...parts},k={...cnt};cnt={b:0,k:0,p:0};fill(V(0,0),V(W,0),(m,key,x,y,z,ry,sx,sy,sz)=>{cnt[key]++;const e=new T.Mesh(m.geometry,wood);e.position.set(x,y,z);e.scale.set(sx,sy,sz);e.castShadow=true;gate.add(e)});cnt=k;Object.assign(parts,save);
+   add(box,M('#2b2b2b',{metalness:.6,roughness:.4}),W-.08,s.h*.6,.05,.1,.04,.05,gate)}}
+ [[boards,'b'],[pickets,'k'],[posts,'p'],[caps,'p']].forEach(([m,k])=>{m.count=cnt[k];m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});
+ wood.color.set(CO[s.co]);postM.color.set(CO[s.co]).multiplyScalar(.93);lawnStripes();
+ const len=L.reduce((a,b)=>a+b,0),pr=Math.round((len*ST[s.st][1]*(.55+s.h*.42)+cnt.p*19+(has?165:0))/10)*10;
+ const list=[['Fence length',len.toFixed(1)+' m'],['Posts',cnt.p],['Panels',parts.panels]];if(parts.boards)list.push([s.st=='picket'?'Pickets':s.st=='slat'?'Slats':'Boards',parts.boards]);if(parts.rails)list.push(['Rails',parts.rails]);list.push(['Post mix bags',cnt.p*2],['Gate',has?'1, '+GW+' m wide':'Side is too short']);
+ $('pl').innerHTML=list.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('pr').textContent='$'+pr.toLocaleString('en');s.list=list;s.price=pr;s.has=has;$('g').disabled=!has}
+function lawnStripes(){const xs=[],n=14,poly=[P[1],P[2],P[3],P[4]],x0=Math.min(P[1].x,P[2].x),x1=Math.max(P[3].x,P[4].x),w=(x1-x0)/n;
+ for(let i=0;i<n;i+=2){let pl=poly.map(p=>[p.x,p.z]);for(const[lim,sg]of[[x0+i*w,1],[x0+(i+1)*w,-1]]){const o=[];pl.forEach((a,j)=>{const b=pl[(j+1)%pl.length],ia=(a[0]-lim)*sg>=0,ib=(b[0]-lim)*sg>=0;if(ia)o.push(a);if(ia!=ib){const t=(lim-a[0])/(b[0]-a[0]);o.push([lim,a[1]+t*(b[1]-a[1])])}});pl=o}
+  for(let j=1;j<pl.length-1;j++)for(const q of[pl[0],pl[j],pl[j+1]])xs.push(q[0],0,q[1])}
+ stripe.geometry.dispose();const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xs,3));g.setAttribute('normal',new T.Float32BufferAttribute(xs.map((_,i)=>i%3==1?1:0),3));stripe.geometry=g;stripe.material.side=T.DoubleSide}
+// Biscuit
+const dog=new T.Group(),fur=M('#c98a4b'),pale=M('#f0dcc0'),dark=M('#2c211b');sc.add(dog);add(box,fur,0,.44,0,.3,.28,.72,dog);add(box,pale,0,.34,.1,.24,.12,.4,dog);const hd=new T.Group();hd.position.set(0,.66,.42);dog.add(hd);add(box,fur,0,.05,0,.28,.26,.26,hd);add(box,pale,0,-.02,.2,.15,.13,.18,hd);add(box,dark,0,.03,.3,.07,.05,.03,hd);
+for(const x of[-1,1]){add(box,dark,x*.07,.09,.135,.035,.045,.01,hd);add(box,M('#8a5529'),x*.16,.03,-.02,.05,.22,.14,hd)}add(box,M('#c9303b'),0,.55,.36,.32,.06,.1,dog);
+const legs=[[-.1,.26],[.1,.26],[-.1,-.26],[.1,-.26]].map(([x,z])=>{const g=new T.Group();g.position.set(x,.32,z);dog.add(g);add(box,fur,0,-.16,0,.08,.32,.09,g);return g});const tail=new T.Group();tail.position.set(0,.55,-.35);dog.add(tail);add(box,fur,0,.12,-.05,.06,.28,.06,tail);
+const spot=()=>{const c=V((P[2].x+P[3].x+P[1].x+P[4].x)/4,Math.min(P[2].z,P[3].z)/2+.5),q=[P[1],P[2],P[3],P[4]][Math.random()*4|0];const o=c.clone().lerp(q,.2+Math.random()*.5);o.z=Math.max(o.z,.6);return o};dog.position.copy(V(1,3));let goal=V(3,5),rest=0,ang=0;
+function walk(dt,t){const g=s.open&&s.has?gateIn:goal,d=g.clone().sub(dog.position);d.y=0;const far=d.length()>.15;if(far&&rest<=0){d.normalize();const want=Math.atan2(d.x,d.z);let da=want-dog.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));dog.rotation.y+=da*Math.min(1,dt*6);dog.position.addScaledVector(d,dt*1.5);legs.forEach((l,i)=>l.rotation.x=Math.sin(t*11+(i==0||i==3?0:Math.PI))*.6);hd.rotation.x=0}
+ else{legs.forEach(l=>l.rotation.x*=.8);if(s.open&&s.has){const a=gateAt.clone().sub(dog.position),da=Math.atan2(a.x,a.z)-dog.rotation.y;dog.rotation.y+=Math.atan2(Math.sin(da),Math.cos(da))*Math.min(1,dt*5);hd.rotation.x=-.2}else if(rest<=0){rest=1+Math.random()*2;goal=spot()}else rest-=dt}if(s.open)rest=0;tail.rotation.z=Math.sin(t*(s.open?18:9))*.6}
+// view
+let yaw=-.42,pit=.62,W,H,small;const tgt=new T.Vector3();
+function size(){W=$('view').clientWidth;H=$('view').clientHeight;small=innerWidth<=900;if(ren){ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W,H,false)}cam.aspect=W/H;sc.fog.near=small?70:45;sc.fog.far=small?135:95;if(small)cam.setViewOffset(W,H,0,-H*.1,W,H);else cam.setViewOffset(W,H,150,-H*.13,W,H);cam.updateProjectionMatrix()}
+function look(){const r=small?(W<600?58:44):35;tgt.set(0,0,3.5);cam.position.set(tgt.x+Math.sin(yaw)*Math.cos(pit)*r,Math.sin(pit)*r,tgt.z+Math.cos(yaw)*Math.cos(pit)*r);cam.lookAt(tgt);cam.updateMatrixWorld()}
+const hs=[1,2,3,4].map(i=>{const b=document.createElement('button');b.className='h';b.setAttribute('aria-label',NAME[i]+'. Drag it, or use the arrow keys');$('hs').append(b);let on=false;
+ const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),-(0)),q=new T.Vector3();
+ b.onpointerdown=e=>{on=true;b.setPointerCapture(e.pointerId);e.preventDefault();b.focus({preventScroll:true})};b.onpointerup=b.onpointercancel=()=>on=false;
+ b.onpointermove=e=>{if(!on)return;const r=$('c').getBoundingClientRect();pl.constant=-(s.h+.3);ray.setFromCamera(new T.Vector2((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2),cam);if(ray.ray.intersectPlane(pl,q))move(i,q.x,q.z)};
+ b.onkeydown=e=>{const k={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];if(k){e.preventDefault();move(i,P[i].x+k[0],P[i].z+k[1])}};return b});
+const ls=[0,1,2,3,4].map(()=>{const e=document.createElement('span');e.className='len';$('hs').append(e);return e});
+function move(i,x,z){const[a,b,c,d]=B[i];P[i].set(Math.min(b,Math.max(a,x)),0,Math.min(d,Math.max(c,z)));goal=spot();rest=0;build()}
+function pin(e,v){v.project(cam);e.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H}px)`+(e.className=='len'?' translate(-50%,-50%)':'')}
+const cv=$('c');let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;yaw-=(e.clientX-dr[0])*.006;yaw=Math.max(-1.25,Math.min(1.25,yaw));if(e.pointerType=='mouse')pit=Math.max(.22,Math.min(1.35,pit+(e.clientY-dr[1])*.004));dr=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>dr=null;
+let lt=0,sw=0;function tick(t){t/=1e3;const dt=Math.min(.05,t-lt);lt=t;look();sw+=((s.open?1:0)-sw)*Math.min(1,calm?1:dt*5);gate.rotation.y=(gate.userData.ry||0)+sw*1.65*(gate.userData.dir||1);if(!calm)walk(dt,t);
+ hs.forEach((b,i)=>pin(b,P[i+1].clone().setY(s.h+.3)));const L=lens();ls.forEach((e,i)=>{e.hidden=L[i]<2.2||(small&&(i==0||i==4));e.textContent=L[i].toFixed(1)+' m';pin(e,P[i].clone().lerp(P[i+1],i==s.gate?.24:.5).setY(s.h+.45))});if(ren)ren.render(sc,cam)}
+const pick=(id,items,key)=>{$(id).innerHTML=items.map(([v,h,c])=>`<button data-v="${v}" class="${c||''}">${h}</button>`).join('');const up=()=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(s[key])));$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;s[key]=key=='h'?+b.dataset.v:b.dataset.v;up();build()};up()};
+pick('st',Object.entries(ST).map(([k,v])=>[k,v[0]]),'st');pick('ht',HT.map(h=>[h,h.toFixed(1)+' m']),'h');pick('co',Object.entries(CO).map(([k,v])=>[k,`<i style="background:${v}"></i>${k}`,'sw']),'co');
+const say=()=>{$('g').textContent=s.open?'Close the gate':'Open the gate';$('dog').textContent=s.open?'Biscuit noticed.':'Biscuit is on patrol.'};
+$('gs').onchange=e=>{s.gate=+e.target.value;s.open=false;say();build()};$('g').onclick=()=>{s.open=!s.open;say()};
+const plan=()=>`Fence plan (sample)\n${ST[s.st][0]}, ${s.h} m high, ${s.co}\n`+s.list.map(x=>x.join(': ')).join('\n')+`\nAbout $${s.price.toLocaleString('en')}`;
+$('cp').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(plan())}catch{ok=false}$('cp').textContent=ok?'Copied':'Copying is blocked here';setTimeout(()=>$('cp').textContent='Copy my plan',1800)};
+$('pic').onclick=()=>{if(!ren)return;look();ren.render(sc,cam);const a=document.createElement('a');a.href=$('c').toDataURL('image/png');a.download='my fence.png';a.click()};
+addEventListener('resize',size);size();build();if(ren){ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.95;ren.setAnimationLoop(tick)}else{hs.forEach(b=>b.hidden=true);ls.forEach(b=>b.hidden=true)}
+window.F={s,P,move,plan,cnt:()=>cnt,dog};
+</script></body></html>
