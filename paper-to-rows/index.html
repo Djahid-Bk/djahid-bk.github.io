@@ -116,7 +116,7 @@ function read(p,i){const L=phrases(p),out={rows:[],ask:[]};const head=L.flat().r
  out.no={v:no&&/\d/.test(no.t)?no.t:null,s:no};out.date={v:date(da?.t),s:da};
  const de=L.flat().some(c=>/^rechnung/i.test(c.t));out.cur=L.flat().some(c=>/€/.test(c.t))?'€':'£';
  const cols={};for(const c of L[h])for(const k in COL)if(COL[k].test(c.t))cols[k]=c;
- let j=h+1;for(;j<L.length&&!END.test(L[j][0].t);j++){const row={};for(const c of L[j]){let best,bd=1e9;for(const k in cols){const d=Math.min(Math.abs(c.x-cols[k].x),Math.abs(c.r-cols[k].r));if(d<bd&&!row[k]){bd=d;best=k}}if(best)row[best]={s:c,raw:c.t}}
+ let j=h+1;for(;j<L.length&&!(L[j].length<3&&END.test(L[j][0].t));j++){const row={};for(const c of L[j]){let best,bd=1e9;for(const k in cols){const d=Math.min(Math.abs(c.x-cols[k].x),Math.abs(c.r-cols[k].r));if(d<bd&&!row[k]){bd=d;best=k}}if(best)row[best]={s:c,raw:c.t}}
   for(const k of['qty','price','amount'])row[k]={...row[k],v:k=='qty'?whole(row[k]?.raw,de):num(row[k]?.raw)};row.item={...row.item,v:row.item?.raw||null};
   const miss=['item','qty','price','amount'].filter(k=>row[k].v==null);row.note=miss.length?'Can\'t read the '+({qty:'quantity'}[miss[0]]||miss[0]):Math.abs(row.qty.v*row.price.v-row.amount.v)>.006?`${row.qty.v} × ${f(row.price.v)} is ${f(row.qty.v*row.price.v)}`:'';out.rows.push(row)}
  const S={};for(;j<L.length;j++){const k=/^(subtotal|net)/i.test(L[j][0].t)?'net':/^(vat|mwst)/i.test(L[j][0].t)?'vat':/^(total|gesamt|to pay)/i.test(L[j][0].t)?'total':0;if(k)S[k]={s:L[j][1],v:num(L[j][1]?.t)}}
