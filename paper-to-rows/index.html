@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper to rows: invoices that fill in a spreadsheet</title>
+<meta name="description" content="Change a number on a paper invoice and watch the spreadsheet follow. Smudge one and it asks instead of guessing. A sample with made-up companies.">
+<meta property="og:title" content="Paper to rows"><meta property="og:description" content="Change the invoice. The spreadsheet follows."><meta property="og:image" content="https://djahid-bk.github.io/paper-to-rows/share.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7d9df' d='M9 3h19v23H9z'/%3E%3Cpath fill='%23f9e795' d='M4 7h19v23H4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Courier+Prime:wght@400;700&family=Zilla+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--mat:#1f4f46;--mat2:#2b6358;--white:#fdfdfb;--canary:#f9e795;--pink:#f7d3dc;--ink:#22307a;--pen:#d6312b;--mark:#ffd23f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mat);color:#fff;font:400 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1380px;margin:0 auto;padding:34px 34px 60px}
+h1{font-size:clamp(36px,5vw,70px);line-height:.98;letter-spacing:-.03em;font-weight:700;font-stretch:82%;margin:0 0 14px;max-width:24ch;text-wrap:balance}
+.in{max-width:46ch;margin:0;color:#d5e6e1}
+.top{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:34px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.b{border:0;border-radius:6px;background:#fff;color:#14332d;padding:12px 18px;font-weight:600;min-height:48px}
+.b:hover{background:var(--mark)}.b.q{background:var(--mat2);color:#fff}.b.q:hover{background:#387669}
+.b[aria-pressed=true]{background:#14141c;color:#fff}
+.desk{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:46px;align-items:start}
+.stack{position:relative;height:640px;margin-top:10px}
+.paper{position:absolute;inset:0 0 auto 0;height:600px;padding:32px 30px;color:var(--ink);transition:transform .5s cubic-bezier(.2,.9,.25,1),filter .3s;transform-origin:50% 90%;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 14px 30px -12px rgba(0,20,15,.65)}
+.paper.p0{background:var(--white)}.paper.p1{background:var(--canary)}.paper.p2{background:var(--pink)}
+.paper[data-at="0"]{z-index:3}
+.paper[data-at="1"]{z-index:2;transform:translate(16px,22px) rotate(2.2deg)}
+.paper[data-at="2"]{z-index:1;transform:translate(-10px,34px) rotate(-2.6deg)}
+.paper:not([data-at="0"]){cursor:pointer}.paper:not([data-at="0"])>*{pointer-events:none}
+.measure .paper{transform:none!important;transition:none!important}
+.paper table{width:100%;border-collapse:collapse;margin:26px 0 18px}.paper td,.paper th{padding:8px 0;text-align:left;vertical-align:top}.paper .r{text-align:right}
+.paper th{font-weight:600;white-space:nowrap}.p0 td+td,.p0 th+th{padding-left:14px}.sum{width:62%;margin-left:auto!important}.sum td{padding:5px 0}
+.paper h2{margin:0;line-height:1.1}.paper p{margin:0}
+.p0{font:400 15px/1.4 "Zilla Slab",Georgia,serif}.p0 h2{font-size:33px;font-weight:700}.p0 .h{display:flex;justify-content:space-between;margin-top:30px}.p0 th{border-bottom:2px solid var(--ink)}.p0 .sum tr:last-child{font-weight:700;border-top:2px solid var(--ink)}
+.p1{font:400 14.5px/1.4 "Courier Prime",monospace}.p1 h2{font-size:25px;text-align:center;font-weight:700}.p1 .ad{text-align:center}.p1 .h{margin-top:24px;display:grid;gap:3px}.p1 td,.p1 th{border:1px solid var(--ink);padding:8px 7px!important}.p1 .sum td{border:0;padding:4px 7px!important}.p1 .sum tr:last-child{font-weight:700}
+.p2{font:400 14.5px/1.4 "Bricolage Grotesque",sans-serif}.p2 h2{font-size:36px;font-weight:800;font-stretch:75%;letter-spacing:-.02em}.p2 .h{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:2px 20px}.p2 .h b{font-weight:600}.p2 tbody tr:nth-child(odd){background:rgba(34,48,122,.08)}.p2 td,.p2 th{padding:8px 6px!important}.p2 .sum tr:last-child{font-weight:800;font-size:17px}
+.f{border-radius:3px;margin:-2px -4px;padding:2px 4px;cursor:text;display:inline-block;min-width:1ch;white-space:nowrap}
+.paper[data-at="0"] .f:hover{background:rgba(34,48,122,.13)}.f:focus{outline:2px solid var(--pen);background:#fff}
+.smudging .f{cursor:crosshair}
+.blot{color:transparent!important;position:relative;user-select:none}
+.blot::after{content:"";position:absolute;inset:-5px -9px;background:radial-gradient(closest-side at 32% 46%,#1b2660 70%,transparent 74%),radial-gradient(closest-side at 66% 55%,#1b2660 76%,transparent 80%),radial-gradient(closest-side at 50% 40%,#1b2660 60%,transparent 66%);filter:blur(.6px)}
+.hl{position:absolute;border:2.5px solid var(--pen);border-radius:50%/60%;pointer-events:none;opacity:0;transition:opacity .15s;z-index:4}.hl.on{opacity:1}
+.sheet{background:#fff;color:#16211f;border-radius:4px;box-shadow:0 20px 40px -18px rgba(0,20,15,.7);overflow:hidden}
+.scroll{overflow-x:auto}
+.sheet table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.sheet th{background:#e6efec;font-weight:600;text-align:left;padding:9px 8px;border-right:1px solid #cbdad5;white-space:nowrap}
+.sheet td{height:41px;padding:0 8px;border:1px solid #dbe5e2;border-left:0;white-space:nowrap;cursor:default}
+.sheet .n{text-align:right}.sheet td:last-child{white-space:normal;min-width:96px}
+.sheet tr.on td:first-child{box-shadow:inset 6px 0 0 var(--c)}.sheet tr td:first-child{padding-left:16px}
+.sheet td.ask{background:#fff0a8}.sheet td.new{animation:n 1.1s}@keyframes n{0%{background:var(--mark)}}
+.sheet td[data-s]:hover,.sheet td[data-s]:focus{background:#dfeae7;outline:0;box-shadow:inset 0 0 0 2px var(--pen)}
+.say{padding:15px 16px;border-top:1px solid #dbe5e2;display:grid;gap:7px;min-height:106px;font-size:15.5px}
+.say div{display:flex;gap:10px;align-items:baseline}.say i{flex:none;width:12px;height:15px;transform:translateY(2px);border:1px solid #9aa}.say .bad{font-weight:600;color:#a3160f}
+.under{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.under p{margin:0;color:#d5e6e1;max-width:44ch;font-size:15.5px}
+svg.w{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}svg.w path{fill:none;stroke:var(--pen);stroke-width:2.5;stroke-linecap:round}
+.fly{position:fixed;z-index:10;color:var(--ink);font-weight:600;white-space:nowrap;pointer-events:none;background:var(--mark);padding:1px 6px;border-radius:3px;left:0;top:0}
+footer{margin-top:54px;max-width:64ch;color:#d5e6e1;font-size:15.5px}footer p{margin:0 0 8px}
+@media(max-width:1020px){.desk{grid-template-columns:minmax(0,1fr);gap:20px}.stack{max-width:470px;width:100%;margin-inline:auto}svg.w{display:none}}
+@media(max-width:560px){main{padding:24px 18px 40px}.top{margin-bottom:20px;gap:20px}.stack{height:580px}.paper{height:545px;padding:24px 18px}.p0,.p2{font-size:13.5px}.p1{font-size:12.5px}.p1{font-size:11.5px}.p1 td,.p1 th{padding:7px 6px!important}.p2 td,.p2 th{padding:8px 5px!important}.paper[data-at="1"]{transform:translate(7px,16px) rotate(1.8deg)}.paper[data-at="2"]{transform:translate(-5px,26px) rotate(-2deg)}.tools .b{flex:1 1 auto}.sum{width:74%}}
+@media(prefers-reduced-motion:reduce){.paper{transition:none}.sheet td.new{animation:none}}
+</style></head><body><main>
+<div class="top"><div><h1>Change the invoice.<br>The spreadsheet follows.</h1><p class="in">Three suppliers, three layouts, one sheet. Tap any blue number on the paper and type a new one.</p></div>
+<div class="tools"><button class="b q" id="smudge" aria-pressed="false">Smudge a number</button><button class="b q" id="reset">Start again</button></div></div>
+<div class="desk"><div class="stack" id="stack">
+<article class="paper p0" data-at="0" aria-label="Invoice from Harrow and Finch"><h2>Harrow &amp; Finch</h2><p>Coffee roasters, Leeds</p>
+<div class="h"><p>Invoice no. <span class="f">HF-2081</span></p><p>Date <span class="f">14/03/2027</span></p></div>
+<table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr></thead><tbody>
+<tr><td><span class="f">House blend 1 kg</span></td><td class="r"><span class="f">12</span></td><td class="r"><span class="f">£14.50</span></td><td class="r"><span class="f">£174.00</span></td></tr>
+<tr><td><span class="f">Decaf 1 kg</span></td><td class="r"><span class="f">4</span></td><td class="r"><span class="f">£15.25</span></td><td class="r"><span class="f">£61.00</span></td></tr>
+<tr><td><span class="f">Filter papers</span></td><td class="r"><span class="f">10</span></td><td class="r"><span class="f">£3.20</span></td><td class="r"><span class="f">£32.00</span></td></tr></tbody></table>
+<table class="sum"><tr><td>Subtotal</td><td class="r"><span class="f">£267.00</span></td></tr><tr><td>VAT</td><td class="r"><span class="f">£53.40</span></td></tr><tr><td>Total</td><td class="r"><span class="f">£320.40</span></td></tr></table></article>
+<article class="paper p1" data-at="1" aria-label="Invoice from Tolly's Repairs"><h2>TOLLY'S REPAIRS</h2><p class="ad">Unit 6, Dock Road</p>
+<div class="h"><p>Our ref: <span class="f">TR10442</span></p><p>Date: <span class="f">3 Mar 2027</span></p></div>
+<table><thead><tr><th class="r">Qty</th><th>Item</th><th class="r">Unit price</th><th class="r">Total</th></tr></thead><tbody>
+<tr><td class="r"><span class="f">2</span></td><td><span class="f">Grinder service</span></td><td class="r"><span class="f">85.00</span></td><td class="r"><span class="f">170.00</span></td></tr>
+<tr><td class="r"><span class="f">1</span></td><td><span class="f">Burr set</span></td><td class="r"><span class="f">64.90</span></td><td class="r"><span class="f">64.90</span></td></tr></tbody></table>
+<table class="sum"><tr><td>Net</td><td class="r"><span class="f">234.90</span></td></tr><tr><td>VAT</td><td class="r"><span class="f">46.98</span></td></tr><tr><td>To pay GBP</td><td class="r"><span class="f">291.88</span></td></tr></table></article>
+<article class="paper p2" data-at="2" aria-label="German invoice from Lindenhof Verpackung"><h2>Lindenhof Verpackung</h2><p>Kartons und Becher, Bremen</p>
+<div class="h"><b>Rechnung Nr.</b><b>Datum</b><p><span class="f">2027-0317</span></p><p><span class="f">09.03.2027</span></p></div>
+<table><thead><tr><th>Artikel</th><th class="r">Menge</th><th class="r">Preis</th><th class="r">Betrag</th></tr></thead><tbody>
+<tr><td><span class="f">Becher 250 ml</span></td><td class="r"><span class="f">2.000</span></td><td class="r"><span class="f">0,09 €</span></td><td class="r"><span class="f">180,00 €</span></td></tr>
+<tr><td><span class="f">Deckel</span></td><td class="r"><span class="f">2.000</span></td><td class="r"><span class="f">0,04 €</span></td><td class="r"><span class="f">80,00 €</span></td></tr>
+<tr><td><span class="f">Versandkarton</span></td><td class="r"><span class="f">50</span></td><td class="r"><span class="f">1,15 €</span></td><td class="r"><span class="f">57,50 €</span></td></tr></tbody></table>
+<table class="sum"><tr><td>Netto</td><td class="r"><span class="f">317,50 €</span></td></tr><tr><td>MwSt</td><td class="r"><span class="f">60,33 €</span></td></tr><tr><td>Gesamt</td><td class="r"><span class="f">377,83 €</span></td></tr></table></article>
+</div>
+<div><div class="sheet"><div class="scroll" tabindex="0" role="region" aria-label="The spreadsheet"><table><thead><tr><th>Supplier</th><th>Invoice</th><th>Date</th><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th><th>To check</th></tr></thead><tbody id="rows"></tbody></table></div><div class="say" id="say" aria-live="polite"></div></div>
+<div class="under"><p>Point at a cell to see where it came from on the paper.</p><button class="b" id="csv">Download the sheet (CSV)</button></div></div></div>
+<footer><p>This is a sample. The companies and numbers are made up. The page finds each value by reading the printed words and where they sit, so it works when you change them.</p><p>It reads these three layouts. Other suppliers' invoices need their own rules and tests.</p></footer>
+</main><svg class="w" aria-hidden="true"><path id="wire"></path></svg>
+<script>
+const $=s=>document.querySelector(s),papers=[...document.querySelectorAll('.paper')],stack=$('#stack'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const colors=['#b9c6c2','#e8c93a','#e58fa4'];let front=0,data=[],old={},smudge=false;const first=papers.map(p=>p.innerHTML);
+papers.forEach(p=>p.insertAdjacentHTML('beforeend','<div class="hl"></div>'));
+// 1. words and where they sit on the page
+function phrases(p){const o=p.getBoundingClientRect(),words=[],w=document.createTreeWalker(p,4);let n;
+ while(n=w.nextNode()){if(n.parentElement.closest('.blot'))continue;const size=parseFloat(getComputedStyle(n.parentElement).fontSize);for(const m of n.data.matchAll(/\S+/g)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const b=r.getBoundingClientRect();if(b.width)words.push({t:m[0],x:b.left-o.left,y:b.top-o.top+b.height/2,r:b.right-o.left,h:size})}}
+ words.sort((a,b)=>a.y-b.y||a.x-b.x);const lines=[];for(const a of words){const l=lines.find(l=>Math.abs(l.y-a.y)<7);l?l.w.push(a):lines.push({y:a.y,w:[a]})}
+ return lines.map(l=>{l.w.sort((a,b)=>a.x-b.x);const c=[];for(const a of l.w){const q=c.at(-1);if(q&&a.x-q.r<a.h*.68){q.t+=' '+a.t;q.r=a.r}else c.push({...a})}return c})}
+// 2. numbers and dates in different styles
+function num(s){if(s==null)return null;let t=s.replace(/[£€\s]|GBP|EUR/g,'');if(!/^-?[\d.,]+$/.test(t)||!/\d/.test(t))return null;
+ if(/^-?\d{1,3}(\.\d{3})*,\d{1,2}$|^-?\d+,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');
+ return /^-?\d*\.?\d+$|^-?\d+\.$/.test(t)?+t:null}
+const whole=(s,de)=>{if(s&&de&&/^\d{1,3}(\.\d{3})+$/.test(s.trim()))return+s.replace(/\./g,'');return num(s)};
+function date(s){if(!s)return null;let m,y,mo,d;if(m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/))[,d,mo,y]=m;else if(m=s.match(/^(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})$/)){d=m[1];y=m[3];mo='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())/3+1;if(mo%1||mo<1)return null}else if(m=s.match(/^(\d{4})-(\d\d)-(\d\d)$/))[,y,mo,d]=m;else return null;
+ const x=new Date(Date.UTC(y,mo-1,d));return x.getUTCMonth()==mo-1&&x.getUTCDate()==d?x.toISOString().slice(0,10):null}
+// 3. which word means what
+const COL={qty:/^(qty|menge|quantity)$/i,item:/^(description|item|artikel)$/i,price:/^(unit )?price$|^preis$/i,amount:/^(amount|total|betrag)$/i},END=/^(subtotal|net|netto|vat|mwst|total|gesamt|to pay)/i;
+function label(L,re,loose){for(let i=0;i<L.length;i++)for(const c of L[i]){const m=c.t.match(re);if(!m)continue;const rest=c.t.slice(m[0].length).trim();if(rest)return{...c,t:rest,x:c.r-(c.r-c.x)*rest.length/c.t.length};
+ const right=L[i].find(o=>o.x>c.x&&!/^(date|datum)/i.test(o.t));if(right)return right;const below=(L[i+1]||[]).find(o=>Math.abs(o.x-c.x)<12);if(below)return below}return null}
+function read(p,i){const L=phrases(p),out={rows:[],ask:[]};const head=L.flat().reduce((a,b)=>b.h>a.h?b:a);
+ out.supplier={v:head.t.replace(/^[A-Z'\s]+$/,s=>s.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())),s:head};
+ const h=L.findIndex(l=>l.filter(c=>Object.values(COL).some(r=>r.test(c.t))).length>=3),top=L.slice(0,h);
+ const no=label(top,/^(invoice no\.|our ref:|rechnung nr\.)/i),da=label(top,/^(date:?|datum)/i);
+ out.no={v:no&&/\d/.test(no.t)?no.t:null,s:no};out.date={v:date(da?.t),s:da};
+ const de=L.flat().some(c=>/^rechnung/i.test(c.t));out.cur=L.flat().some(c=>/€/.test(c.t))?'€':'£';
+ const cols={};for(const c of L[h])for(const k in COL)if(COL[k].test(c.t))cols[k]=c;
+ let j=h+1;for(;j<L.length&&!END.test(L[j][0].t);j++){const row={};for(const c of L[j]){let best,bd=1e9;for(const k in cols){const d=Math.min(Math.abs(c.x-cols[k].x),Math.abs(c.r-cols[k].r));if(d<bd&&!row[k]){bd=d;best=k}}if(best)row[best]={s:c,raw:c.t}}
+  for(const k of['qty','price','amount'])row[k]={...row[k],v:k=='qty'?whole(row[k]?.raw,de):num(row[k]?.raw)};row.item={...row.item,v:row.item?.raw||null};
+  const miss=['item','qty','price','amount'].filter(k=>row[k].v==null);row.note=miss.length?'Can\'t read the '+({qty:'quantity'}[miss[0]]||miss[0]):Math.abs(row.qty.v*row.price.v-row.amount.v)>.006?`${row.qty.v} × ${f(row.price.v)} is ${f(row.qty.v*row.price.v)}`:'';out.rows.push(row)}
+ const S={};for(;j<L.length;j++){const k=/^(subtotal|net)/i.test(L[j][0].t)?'net':/^(vat|mwst)/i.test(L[j][0].t)?'vat':/^(total|gesamt|to pay)/i.test(L[j][0].t)?'total':0;if(k)S[k]={s:L[j][1],v:num(L[j][1]?.t)}}
+ const sum=out.rows.every(r=>r.amount.v!=null)?out.rows.reduce((a,r)=>a+r.amount.v,0):null,m=v=>out.cur+f(v);
+ const names={net:'net amount',vat:'VAT',total:'total'},un=['net','vat','total'].find(k=>S[k]?.v==null);
+ if(!out.no.v)out.ask.push('the invoice number can\'t be read');if(!out.date.v)out.ask.push('the date can\'t be read');
+ if(out.rows.some(r=>r.note))out.ask.push('a line needs a look');
+ if(un)out.ask.push(`the ${names[un]} can't be read`);
+ else{if(sum!=null&&Math.abs(sum-S.net.v)>.006)out.ask.push(`the lines add up to ${m(sum)}, but the paper says ${m(S.net.v)}`);const d=S.net.v+S.vat.v-S.total.v;if(Math.abs(d)>.006)out.ask.push(`the printed total is ${m(Math.abs(d))} too ${d<0?'high':'low'}`)}
+ out.total=S.total;out.m=m;return out}
+const f=v=>v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+// 4. draw the sheet
+function update(flash=true){stack.classList.add('measure');data=papers.map(read);stack.classList.remove('measure');
+ const tb=$('#rows');tb.textContent='';src=[];data.forEach((d,i)=>d.rows.forEach((r,j)=>{const tr=tb.insertRow();tr.style.setProperty('--c',colors[i]);tr.className=i==front?'on':'';
+  const put=(k,c,txt,n)=>{const td=tr.insertCell(),id=i+'.'+j+'.'+k;td.textContent=c?.v==null?'':txt;if(n)td.className='n';if(c?.v==null)td.classList.add('ask');if(c?.s){td.dataset.s=src.push({i,s:c.s})-1;td.tabIndex=-1}
+   if(flash&&id in old&&old[id]!==td.textContent)td.classList.add('new');old[id]=td.textContent;return td};
+  put('s',d.supplier,d.supplier.v);put('n',d.no,d.no.v);put('d',d.date,d.date.v);put('i',r.item,r.item.v);put('q',r.qty,r.qty.v?.toLocaleString('en-GB'),1);put('p',r.price,r.price.v!=null&&d.m(r.price.v),1);put('a',r.amount,r.amount.v!=null&&d.m(r.amount.v),1);const t=tr.insertCell();t.textContent=r.note;if(r.note)t.className='ask'}));
+ $('#say').replaceChildren(...data.map((d,i)=>{const e=document.createElement('div'),k=document.createElement('i'),s=document.createElement('span');k.style.background=['#fdfdfb','#f9e795','#f7d3dc'][i];s.textContent=d.supplier.v+': '+(d.ask.length?d.ask.join(', and ')+'.':`everything adds up, ${d.m(d.total.v)}.`);if(d.ask.length)s.className='bad';e.append(k,s);return e}))}
+let src=[];
+function bring(i,fly=true){if(i==front)return;clear();const order=[i,...papers.map((_,k)=>k).filter(k=>k!=i).sort((a,b)=>papers[a].dataset.at-papers[b].dataset.at)];order.forEach((k,at)=>{papers[k].dataset.at=at;papers[k].querySelectorAll('.f').forEach(e=>edit(e,at==0))});front=i;update(false);if(fly)setTimeout(()=>send(i),420)}
+function edit(e,on){if(on&&!smudge&&!e.classList.contains('blot')){e.contentEditable='plaintext-only';if(e.contentEditable!='plaintext-only')e.contentEditable='true';e.tabIndex=0;e.setAttribute('role','textbox')}else{e.removeAttribute('contenteditable');e.removeAttribute('role');e.tabIndex=on?0:-1}}
+const fields=()=>papers.forEach((p,i)=>p.querySelectorAll('.f').forEach(e=>edit(e,i==front)));
+function send(i){if(calm)return;const o=papers[i].getBoundingClientRect();[...document.querySelectorAll('#rows td[data-s]')].filter(t=>src[t.dataset.s].i==i).forEach((t,k)=>{const s=src[t.dataset.s].s,b=t.getBoundingClientRect(),box=$('.scroll').getBoundingClientRect();if(b.left>box.right-20)return;const e=document.createElement('span');e.className='fly';e.textContent=t.textContent;document.body.append(e);t.style.color='transparent';
+  const x=o.left+s.x,y=o.top+s.y-14,X=b.left+6,Y=b.top+7,a=e.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${(x+X)/2}px,${Math.min(y,Y)-50}px) rotate(-4deg)`,offset:.5},{transform:`translate(${X}px,${Y}px)`}],{duration:760,delay:k*38,easing:'cubic-bezier(.5,0,.2,1)',fill:'both'});a.onfinish=()=>{e.remove();t.style.color=''}})}
+function clear(){document.querySelectorAll('.hl').forEach(h=>h.classList.remove('on'));$('#wire').removeAttribute('d')}
+function show(t){clear();const c=src[t.dataset.s];if(!c)return;if(c.i!=front)return;const h=papers[c.i].querySelector('.hl'),s=c.s;h.style.cssText=`left:${s.x-9}px;top:${s.y-15}px;width:${s.r-s.x+18}px;height:30px`;h.classList.add('on');const o=papers[c.i].getBoundingClientRect(),b=t.getBoundingClientRect(),x=o.left+s.r+9,y=o.top+s.y,X=b.left,Y=b.top+b.height/2;$('#wire').setAttribute('d',`M${x} ${y}C${x+70} ${y} ${X-70} ${Y} ${X} ${Y}`)}
+$('#rows').addEventListener('pointerover',e=>{const t=e.target.closest('td[data-s]');t?show(t):clear()});$('#rows').addEventListener('pointerleave',clear);addEventListener('scroll',clear,{passive:true});
+$('#rows').addEventListener('click',e=>{const t=e.target.closest('td[data-s]');if(!t)return;const c=src[t.dataset.s];if(c.i!=front){bring(c.i,false);setTimeout(()=>show(document.querySelectorAll('#rows td[data-s]')[t.dataset.s]),520)}else show(t)});
+stack.addEventListener('click',e=>{const p=e.target.closest('.paper');if(!p)return;const i=papers.indexOf(p);if(i!=front)return bring(i);const v=e.target.closest('.f');if(v&&(smudge||v.classList.contains('blot'))){v.classList.toggle('blot',smudge&&!v.classList.contains('blot'));if(v.classList.contains('blot'))v.setAttribute('aria-label','Smudged');else v.removeAttribute('aria-label');edit(v,true);update()}});
+stack.addEventListener('input',()=>{clear();update()});
+stack.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.f')){e.preventDefault();smudge||e.target.classList.contains('blot')?e.target.click():e.target.blur()}});
+$('#smudge').onclick=e=>{smudge=!smudge;e.currentTarget.setAttribute('aria-pressed',smudge);e.currentTarget.textContent=smudge?'Now tap a number on the paper':'Smudge a number';stack.classList.toggle('smudging',smudge);fields()};
+$('#reset').onclick=()=>{if(smudge)$('#smudge').click();papers.forEach((p,i)=>{p.innerHTML=first[i]+'<div class="hl"></div>'});old={};fields();update(false);send(front)};
+$('#csv').onclick=()=>{const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const L=[['Supplier','Invoice','Date','Item','Qty','Price','Amount','Currency','To check'],...data.flatMap(d=>d.rows.map(r=>[d.supplier.v,d.no.v,d.date.v,r.item.v,r.qty.v,r.price.v,r.amount.v,d.cur=='€'?'EUR':'GBP',[r.note,...d.ask.filter(a=>a!='a line needs a look')].filter(Boolean).join('; ')]))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='invoices.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3)};
+addEventListener('resize',()=>{clear();update(false)});
+document.fonts.ready.then(()=>{fields();update(false);setTimeout(()=>send(0),350)});
+</script></body></html>
