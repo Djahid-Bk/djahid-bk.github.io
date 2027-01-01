@@ -104,7 +104,7 @@ function date(s,o){s=s.trim();let m;if(m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-
  if(m=s.match(/^([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/i)){const i=MON.indexOf(m[1].slice(0,3).toLowerCase());return i<0?null:mk(m[3],i+1,m[2])}return null}
 function money(s){let v=s.replace(/[\s\u00a0]/g,'').replace(/^(-?)(?:[$£€]|USD|EUR|GBP)|(?:[$£€]|USD|EUR|GBP)$/gi,'$1');if(!/^-?\d[\d.,]*$/.test(v))return null;
  const a=v.lastIndexOf(','),b=v.lastIndexOf('.');if(a>=0&&b>=0){const dec=a>b?',':'.',th=dec==','?'.':',';v=v.split(th).join('').replace(dec,'.')}
- else if(a>=0||b>=0){const c=a>=0?',':'.',p=v.split(c);v=p.length>2||(c==','&&p[1].length==3)?p.join(''):p.join('.')}
+ else if(a>=0||b>=0){const c=a>=0?',':'.',p=v.split(c);if(c=='.'&&p.length==2&&p[1].length==3&&!/^-?0$/.test(p[0]))return null;v=p.length>2||(c==','&&p[1].length==3)?p.join(''):p.join('.')}
  const n=Number(v);return Number.isFinite(n)?n.toFixed(2):null}
 const isMail=s=>/^\S+@\S+\.\S+$/.test(s);
 const cap=s=>s.toLowerCase().replace(/(^|[\s'\-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
@@ -148,7 +148,7 @@ $('go').onclick=()=>{if(busy)return;const cl=$('cloth');if(innerWidth<900)$('she
   trs.forEach(r=>{if(r.offsetTop<h*p+20)r.style.transform='none'});
   if(p<1)requestAnimationFrame(f);else{busy=false;pressed=true;draw()}})(t0)};
 function load(text,name){const p=parse(text);if(p.length<2){$('sum').textContent='That file has no rows I can read. Try a CSV with a header row.';return}
- head=p[0].map(x=>x.trim());rows=p.slice(1,20001);const w=Math.max(head.length,...rows.slice(0,500).map(r=>r.length));while(head.length<w)head.push('Column '+(head.length+1));
+ head=p[0].map(x=>x.trim());rows=p.slice(1,20001);const w=rows.reduce((m,r)=>Math.max(m,r.length),head.length);while(head.length<w)head.push('Column '+(head.length+1));
  if(p[p.length-1].length==1&&!p[p.length-1][0])rows.pop();fname=name;pressed=orig=false;draw();if(p.length>20001)$('sum').textContent='Only the first 20,000 rows were loaded.'}
 async function take(f){if(!f)return;if(/\.xlsx?$/i.test(f.name)){$('sum').textContent='That is an Excel file. In Excel choose Save as, then CSV, and open that one.';return}
  if(f.size>2e7){$('sum').textContent='That file is over 20 MB, which is too big for this demo.';return}load(await f.text(),f.name.replace(/\.\w+$/,''))}
