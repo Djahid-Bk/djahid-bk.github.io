@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linden Road Dental: appointment reminders (sample)</title>
+<meta name="description" content="Sample for a made-up dental clinic. Move the clock, answer the reminder as a patient and watch the diary change.">
+<meta property="og:title" content="Appointment reminders you can try (sample)"><meta property="og:description" content="Move the clock, answer as the patient and watch the diary change."><meta property="og:image" content="https://djahid-bk.github.io/clinic-reminders/share.jpg"><meta property="og:url" content="https://djahid-bk.github.io/clinic-reminders/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f3b45'/%3E%3Cpath d='M16 8v8l6 4' stroke='%23ffd75e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--aqua:#bfe5e4;--ink:#0f3b45;--mint:#d7f2e3;--sun:#ffd75e;--rose:#ffc9cf;--leaf:#12704f;--line:#d5e3e4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--aqua);color:var(--ink);font:400 18px/1.42 Gabarito,system-ui,sans-serif;padding-bottom:172px}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid #b3261e;outline-offset:3px}
+.note{margin:0;background:var(--ink);color:#fff;padding:.5rem clamp(1rem,4vw,3.5rem);font-size:1rem}.note a{color:#fff}
+main{max-width:1240px;margin:auto;padding:clamp(1.6rem,4vw,3.4rem) clamp(1rem,4vw,3.5rem);display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:clamp(2rem,7vw,6.5rem);align-items:start}
+h1{font-size:clamp(2.7rem,6vw,5.1rem);font-weight:700;line-height:.94;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.lead{font-size:1.24rem;max-width:34em;margin:1.1rem 0 2rem}
+.phone{grid-column:2;grid-row:1/3;background:var(--ink);border-radius:46px;padding:12px}
+.glass{background:#f4f8f8;border-radius:35px;height:548px;display:flex;flex-direction:column;overflow:hidden}
+.who{background:#fff;padding:1rem 1.2rem .8rem;border-bottom:1px solid var(--line)}.who b{display:block;font-weight:600;font-size:1.12rem}.who span{font-size:1rem;color:#466a72}
+.chat{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.35rem}
+.chat time{font-size:.92rem;color:#466a72;margin:.45rem auto .1rem}.b{max-width:86%;padding:.62rem .9rem;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.b.me{align-self:flex-end;background:var(--ink);border-color:var(--ink);color:#fff}.b.new{animation:in .32s ease-out}@keyframes in{from{transform:translateY(14px) scale(.96);opacity:0}}
+.ans{padding:.8rem;background:#fff;border-top:1px solid var(--line);display:grid;gap:.5rem}.ans p{margin:0;text-align:center}
+.ans button{border:0;border-radius:14px;padding:.68rem;font-weight:600;background:var(--mint);cursor:pointer}.ans .no{background:var(--rose)}.ans .stop{background:none;font-weight:500;padding:.3rem;text-decoration:underline;text-underline-offset:3px}
+.ans button:hover{filter:brightness(.95)}
+.day{grid-column:1;background:#fff;border-radius:26px;padding:1.2rem 1.5rem 1.1rem}.day h2{font-size:1.45rem;font-weight:600;margin:0;letter-spacing:-.01em}
+.row{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:.9rem;align-items:center;margin-top:.55rem}.row>time{font-weight:600;font-variant-numeric:tabular-nums}
+.slot{border-radius:13px;padding:.62rem .95rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;background:#edf3f3;transition:background-color .35s}.slot b{font-weight:600}
+.slot.ok{background:var(--mint)}.slot.ask{background:#fff1bd}.slot.call{background:var(--rose)}.slot.open{background:repeating-linear-gradient(-45deg,#fff1bd 0 10px,#fff 10px 20px)}.slot.past{background:#f4f6f6;color:#4d6a70}
+.staff{margin:1rem 0 0;padding-top:.9rem;border-top:1px solid var(--line);min-height:3.9em}
+.clock{position:fixed;inset:auto 0 0;background:#fff;box-shadow:0 -1px 0 var(--line);padding:.85rem clamp(1rem,4vw,3.5rem) 1rem}
+.in{max-width:1128px;margin:auto;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1.4rem;align-items:center}
+.now{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:9.2rem;line-height:1.1}
+#play{border:0;border-radius:13px;background:var(--ink);color:#fff;font-weight:600;padding:.55rem 1.1rem;cursor:pointer;min-width:9.2rem}#play:hover{background:#1b5361}
+.track{position:relative;height:50px;grid-row:1/3;grid-column:2}.sky{position:absolute;inset:8px 0 auto;height:22px;border-radius:11px}
+.pin{position:absolute;top:4px;width:4px;height:30px;margin-left:-2px;border-radius:2px;background:var(--ink)}.lab{position:absolute;top:34px;font-size:.95rem;white-space:nowrap}
+input[type=range]{position:absolute;left:-15px;width:calc(100% + 30px);top:0;height:38px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:grab;touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:38px}input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:38px;border-radius:11px;background:var(--sun);border:4px solid var(--ink)}
+input::-moz-range-track{height:38px;background:none}input::-moz-range-thumb{width:22px;height:30px;border-radius:11px;background:var(--sun);border:4px solid var(--ink)}
+@media(max-width:900px){main{display:flex;flex-direction:column;align-items:stretch;gap:1.5rem}.lead{margin-bottom:0}.phone{order:2;width:min(100%,360px);align-self:center}.glass{height:470px}.day{order:3}}
+@media(max-width:620px){body{font-size:17px;padding-bottom:176px}.in{grid-template-columns:1fr auto;gap:.5rem}.track{grid-row:2;grid-column:1/3;margin:0 15px}.now{font-size:1.5rem;min-width:0}.day{padding:1.1rem}.row{grid-template-columns:3.3rem minmax(0,1fr);gap:.5rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<p class="note">Sample for a made-up clinic. No real texts are sent.</p>
+<main>
+<div><h1>A cancelled visit finds its next patient</h1><p class="lead">It's the day before. You are Maya, and the clinic has just texted you. Answer on the phone, then move the clock to see what happens.</p></div>
+<section class="phone" aria-label="Maya's phone"><div class="glass"><div class="who"><b>Linden Road Dental</b><span>Maya's phone</span></div><div class="chat" id="chat" role="log" tabindex="0" aria-label="Text messages"></div><div class="ans" id="ans"></div></div></section>
+<section class="day"><h2>The clinic's Thursday</h2><div id="rows"></div><p class="staff" id="staff" aria-live="polite"></p></section>
+</main>
+<div class="clock"><div class="in"><div class="now" id="now"></div><button id="play" type="button">Run the clock</button>
+<div class="track"><div class="sky" id="sky"></div><div id="pins"></div><input id="t" type="range" min="540" max="2340" step="5" value="660" aria-label="Clock"></div></div></div>
+<script>
+// Everything on the page is worked out from the time and Maya's answers, so the clock can go back too.
+const $=i=>document.getElementById(i),D=1440,MAYA=D+660,A=540,Z=2340,hm=m=>String(Math.floor(m%D/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),day=m=>m<D?'Wed':'Thu',stamp=m=>day(m)+' '+hm(m);
+let t=660,answers=[],shown='',timer=0;
+function work(t,answers){
+  const a=answers.filter(x=>x.at<=t),texts=[],staff=[];let status=t>=660?'ask':'booked',stop=0,who='Maya';
+  const say=(at,s,me)=>texts.push({at,s,me});
+  say(540,'Hi Maya, you are booked for Thu at 11:00. We will remind you the day before.');
+  if(t>=660)say(660,'Hi Maya, a reminder of your visit on Thu at 11:00. Reply YES to confirm or NO to cancel.');
+  let cancelled=0;
+  for(const x of a){
+    if(x.k==='yes'){say(x.at,'YES',1);say(x.at,'Thanks, Maya. You are confirmed for Thu at 11:00.');status='ok'}
+    if(x.k==='no'){say(x.at,'NO',1);say(x.at,'No problem, Maya. Thu at 11:00 is cancelled.');cancelled=x.at}
+    if(x.k==='stop'){say(x.at,'STOP',1);stop=x.at;staff.push([x.at,'Maya asked for no more texts. Her visit is unchanged.'])}
+  }
+  let maya={name:'Maya',c:'',s:'Booked'};
+  if(cancelled){
+    const take=cancelled+20;
+    if(take>=MAYA)maya={name:'Empty chair',c:'call',s:'Cancelled too late to fill'};
+    else if(t>=take){maya={name:'Ben',c:'ok',s:'Filled from the waiting list'};staff.push([take,`Ben took the 11:00 place, ${take-cancelled} minutes after Maya cancelled.`])}
+    else{maya={name:'Open place',c:'open',s:'Offered to Ben by text'};staff.push([cancelled,'Maya cancelled. Ben is first on the waiting list and has just been texted.'])}
+  }else{
+    if(status==='ok')maya={name:'Maya',c:'ok',s:'Confirmed'};else if(status==='ask')maya={name:'Maya',c:'ask',s:stop?'No answer, texts stopped':'Waiting for an answer'};
+    if(t>=MAYA-120){if(status==='ok'&&!stop)say(MAYA-120,'See you soon, Maya. Your visit is Thu at 11:00.');if(status!=='ok'){maya={name:'Maya',c:'call',s:'Please call'};staff.push([MAYA-120,'Call Maya: no answer about 11:00.'])}}
+  }
+  const auto=(name,at,yes)=>{const r={at,name,c:'',s:'Booked'};if(t>=at-D){r.c='ask';r.s='Waiting for an answer'}if(yes&&t>=yes){r.c='ok';r.s='Confirmed'}if(!yes&&t>=at-120){r.c='call';r.s='Please call';staff.push([at-120,`Call ${name}: no answer about ${hm(at)}.`])}return r};
+  const rows=[auto('Tom',D+570,582),{at:MAYA,...maya},auto('Ana',D+750,0),auto('Leo',D+840,855)].map(r=>t>=r.at?{...r,c:'past',s:r.c==='ok'?'Visit started':r.s}:r);
+  return{texts,rows,staff:staff.sort((x,y)=>x[0]-y[0]),open:!cancelled&&!stop&&t>=660&&t<MAYA,status};
+}
+function el(tag,cls,s){const e=document.createElement(tag);if(cls)e.className=cls;if(s!=null)e.textContent=s;return e}
+function draw(){
+  const w=work(t,answers),key=JSON.stringify(w.texts);$('now').textContent=stamp(t);$('t').value=t;$('t').setAttribute('aria-valuetext',stamp(t));
+  if(key!==shown){const had=shown?JSON.parse(shown).length:99;shown=key;const c=$('chat');c.textContent='';let last='';w.texts.forEach((m,i)=>{if(stamp(m.at)!==last)c.append(el('time','',last=stamp(m.at)));c.append(el('div','b'+(m.me?' me':'')+(i>=had?' new':''),m.s))});c.scrollTop=c.scrollHeight}
+  const mode=w.open?w.status:t<660?'early':'done',an=$('ans');
+  if(an.dataset.m!==mode){an.dataset.m=mode;const f=an.contains(document.activeElement);an.textContent='';const b=(k,s,c)=>{const x=el('button',c,s);x.type='button';x.onclick=()=>reply(k);an.append(x)};
+    if(mode==='ask'){b('yes',"Yes, I'll be there");b('no',"No, I can't make it",'no');b('stop','Stop texting me','stop')}else if(mode==='ok')b('no',"I can't make it after all",'no');
+    else if(mode==='early')an.append(el('p','','The reminder arrives on Wed at 11:00.'));else b('again','Try another answer');if(f)an.querySelector('button')?.focus()}
+  $('rows').replaceChildren(...w.rows.map(r=>{const d=el('div','row'),s=el('div','slot '+r.c);s.append(el('b','',r.name),el('span','',r.s));d.append(el('time','',hm(r.at)),s);return d}));
+  const n=w.staff.at(-1),s=n?`${stamp(n[0])}: ${n[1]}`:'Nothing for the front desk to do yet.';if($('staff').textContent!==s)$('staff').textContent=s;
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function halt(){clearInterval(timer);timer=0;$('play').textContent=t>=Z?'Start again':'Run the clock'}
+function run(to){halt();if(calm.matches){t=to;draw();halt();return}$('play').textContent='Pause';timer=setInterval(()=>{t=Math.min(to,t+5);draw();if(t>=to)halt()},to-t>60?34:170)}
+function reply(k){halt();if(k==='again'){answers=[];t=660;draw();return}answers=answers.filter(x=>x.at<=t).concat({k,at:t});draw();if(k==='no'&&t+20<MAYA)setTimeout(()=>{if(!timer)run(t+20)},calm.matches?0:900)}
+$('t').oninput=e=>{halt();t=+e.target.value;draw();halt()};
+$('play').onclick=()=>{if(timer)return halt();if(t>=Z){t=A;answers=[]}run(Z)};
+const pc=m=>(m-A)/(Z-A)*100+'%',sky=[[540,'#a9dcdb'],[1020,'#a9dcdb'],[1200,'#2a5a68'],[1740,'#2a5a68'],[1920,'#a9dcdb'],[2340,'#a9dcdb']];
+$('sky').style.background='linear-gradient(90deg,'+sky.map(([m,c])=>c+' '+pc(m)).join()+')';
+for(const[m,s]of[[660,'Reminder'],[MAYA,'Visit']]){const p=el('i','pin'),l=el('span','lab',s);p.style.left=l.style.left=pc(m);l.style.transform='translateX(-50%)';$('pins').append(p,l)}
+draw();document.fonts.ready.then(()=>{$("chat").scrollTop=$("chat").scrollHeight});
+</script></body></html>
