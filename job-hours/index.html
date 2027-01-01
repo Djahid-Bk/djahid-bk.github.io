@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job hours: crew texts that fill in the numbers</title>
+<meta name="description" content="Workers text their hours. Each job's tape measure shows how much of the bid is used. Unclear texts get a question instead of a guess. A sample with made-up jobs.">
+<meta property="og:title" content="Job hours"><meta property="og:description" content="Crew texts go in. Hours against the bid come out."><meta property="og:image" content="https://djahid-bk.github.io/job-hours/share.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='20' height='24' x='2' y='4' rx='5' fill='%231d3557'/%3E%3Cpath fill='%23ffc928' d='M14 20h16v6H14z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#c9d6dc;--ply:#eef3f4;--navy:#1d3557;--tape:#ffc928;--red:#d93a2b;--soft:#48617c;--line:#a9bcc5}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--navy);font:400 17px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1240px;margin:0 auto;padding:40px 32px 56px}
+h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif}
+h1{font-size:clamp(38px,5.6vw,76px);line-height:.96;letter-spacing:-.02em;font-weight:800;margin:0 0 14px;max-width:18ch;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;font-weight:700;margin:0 0 12px}
+.in{max-width:54ch;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.b{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:11px 20px;font-weight:600;min-height:48px}.b:hover{background:#2c4d7c}
+.b.q{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}.b.q:hover{background:#b8c9d1}.b[disabled]{opacity:.45;cursor:default}
+header{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:32px}
+.phone{display:grid;gap:14px;align-content:end;min-height:222px}
+.who{font-weight:600;margin:0 0 6px}
+.bub{display:inline-block;background:#fff;border-radius:22px 22px 22px 5px;padding:13px 20px;font-size:clamp(19px,2.2vw,25px);line-height:1.35;margin:0;max-width:100%;overflow-wrap:anywhere}
+.bub mark{background:var(--tape);color:inherit;border-radius:4px;padding:0 4px;margin:0 -2px}.bub mark.j{background:#bcd4f5}
+.out{margin:10px 0 0;min-height:1.5em;font-weight:500}.out.ask::before{content:"?";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:15px;margin-right:8px}
+.go{display:flex;gap:10px}
+.job{display:grid;grid-template-columns:230px minmax(0,1fr) 132px;gap:22px;align-items:center;padding:17px 0;border-top:2px solid var(--line)}
+.job:last-child{border-bottom:2px solid var(--line)}
+.job h2{margin:0;font-size:23px}.job small{font-size:15px;color:var(--soft)}
+.track{position:relative;height:74px;padding-left:62px}
+.case{position:absolute;left:0;top:2px;width:68px;height:62px;border-radius:17px 17px 7px 15px;background:var(--navy);color:#fff;display:grid;place-items:center;z-index:3;font:700 22px/1 "Barlow Semi Condensed",sans-serif;box-shadow:inset 0 -9px 0 #142742}
+.rail{position:relative;height:100%}
+.blade{position:absolute;left:0;top:25px;height:38px;overflow:hidden;background:var(--tape);transition:width .7s cubic-bezier(.3,1.35,.5,1);box-shadow:0 5px 7px -4px rgba(20,39,66,.5)}
+.blade svg{position:absolute;left:0;top:0;height:38px;display:block}
+.over{position:absolute;top:0;bottom:0;right:0;background:var(--red);mix-blend-mode:multiply}
+.hook{position:absolute;top:21px;width:6px;height:50px;border-radius:0 3px 3px 0;background:#8a98a5;transition:left .7s cubic-bezier(.3,1.35,.5,1);z-index:2}
+.bid{position:absolute;top:0;bottom:4px;border-left:3px solid var(--navy);z-index:1;padding-left:6px;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap}
+.bid.l{padding:0 6px 0 0;border-left:0;border-right:3px solid var(--navy);transform:translateX(-100%)}
+.res{text-align:right}.res .num{font-size:31px;font-weight:800;line-height:1}.res small{display:block;margin-top:4px}
+.job.warn .res small{color:#7a4a00;font-weight:600}.job.bad .res{color:#a92318}.job.bad .res small{color:inherit;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;margin-top:40px;align-items:start}
+.q1{background:var(--ply);border-radius:12px;padding:16px 18px;margin-bottom:12px}.q1 p{margin:0 0 4px}.q1 .say{font-weight:600}
+.q1 form,.q1 .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+input,select{border:2px solid var(--soft);border-radius:8px;background:#fff;padding:9px 13px;min-height:48px;min-width:0}.q1 input{flex:1 1 150px}
+.none{color:var(--soft);margin:0}
+.mine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:600;padding:6px 10px 6px 0;border-bottom:2px solid var(--navy)}td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}.r{text-align:right}
+.log{max-height:310px;overflow:auto}.lh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.lh h2{margin:0}
+footer{margin-top:44px;max-width:66ch;font-size:15.5px}footer p{margin:0 0 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){main{padding:26px 18px 44px}header{grid-template-columns:minmax(0,1fr);gap:24px;margin-bottom:22px}.phone{min-height:0}.go .b{flex:1;padding-inline:10px}.job{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:14px 0}.track{grid-column:1/-1;grid-row:2;padding-left:50px}.case{width:56px;height:58px;font-size:19px}.two{grid-template-columns:minmax(0,1fr);gap:30px}.mine{grid-template-columns:1fr auto}.mine input{grid-column:1/-1;grid-row:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><div><h1>Your crew texts. The hours add themselves up.</h1>
+<p class="in">Each tape is one job, pulled out as far as the hours used. The line is what you bid. Read the texts and watch which job runs past it.</p></div>
+<section class="phone" aria-label="Incoming text"><div><p class="who" id="who"></p><p class="bub" id="bub"></p><p class="out" id="out" role="status"></p></div>
+<div class="go"><button class="b" id="next">Read this text</button><button class="b q" id="all">Read them all</button></div></section></header>
+<section id="jobs" aria-label="Hours used against the bid"></section>
+<div class="two"><section><h2>Needs an answer</h2><div id="asks"></div>
+<h2 style="margin-top:30px">Send a text yourself</h2><form class="mine" id="mine"><select id="from" aria-label="Who is texting"></select><input id="txt" aria-label="Your text" placeholder="6.5h on the harbour gate" maxlength="160" autocomplete="off"><button class="b">Send</button></form><p class="none">Try “7 to 4 at the school, 30 min lunch” or “about 5h Oak”.</p></section>
+<section><div class="lh"><h2>Hours log</h2><button class="b q" id="csv">Download CSV</button></div><div class="log" tabindex="0" aria-label="Hours log"><table><thead><tr><th>Day</th><th>Who</th><th>Job</th><th class="r">Hours</th></tr></thead><tbody id="log"></tbody></table></div><p style="margin:14px 0 0"><button class="b q" id="again">Start again</button></p></section></div>
+<footer><p>This is a sample with a made-up company, people and jobs. No real texts are sent or received, and what you type stays in your browser.</p><p>For a real crew, the same steps can connect to a text message service and a spreadsheet, with your own job names and rules.</p></footer>
+</main><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=n=>String(Math.round(n*100)/100);
+const JOBS=[{id:214,name:'Oak Street porch',bid:60,start:41,re:/\b(?:214|oak)\b/g},{id:221,name:'Mill Lane railings',bid:40,start:31,re:/\b(?:221|mill|railings?)\b/g},{id:230,name:'Harbour gate',bid:85,start:22,re:/\b(?:230|harbou?r|gate)\b/g},{id:236,name:'School stairs',bid:120,start:96,re:/\b(?:236|school|stairs)\b/g}];
+const MAX=140,CREW=['Dana','Luis','Priya','Tom','Ken'],DAY='Mon 11 Jan',PREV='Sun 10 Jan';
+const TEXTS=[['Dana','7 hrs on Oak St today'],['Luis','4h 221 and 3.5h harbour gate'],['Priya','7 to 3:30 at the school, half hour lunch'],['Tom','finished the railings, long day!'],['Ken','8h'],['Luis','4h 221 and 3.5h harbour gate'],['Dana','7.5h mill lane, last rail took forever'],['Priya','9h at the warehouse']];
+let log,asks,pos,uid;
+// Finds hours and jobs in one text. It never fills a gap itself: gaps become a question.
+function scan(text){
+  let s=text.toLowerCase().replace(/½/g,'.5').replace(/,(?=\d)/g,'.').replace(/[–—]/g,'-'),H=[],why='',spans=[],m;
+  const cut=(i,n)=>{s=s.slice(0,i)+' '.repeat(n)+s.slice(i+n)};
+  if(/\b(about|around|maybe|roughly|probably|approx\w*|ish|think)\b|~|\d\s*(?:-|to|or)\s*\d+(?:\.\d+)?\s*h/.test(s))why='unsure';
+  if(/(^|\s)-\s*\d/.test(s))why='unsure';
+  const J=[];for(const j of JOBS)for(const x of s.matchAll(j.re))J.push({i:x.index,n:x[0].length,id:j.id});
+  for(const x of s.matchAll(/\b\d{3,}\b/g))if(!JOBS.some(j=>j.id==x[0]))why=why||'job';
+  J.sort((a,b)=>a.i-b.i);J.forEach(x=>{spans.push([x.i,x.n,'j']);cut(x.i,x.n)});
+  let rest=0;
+  if(m=/\b(?:(half(?: an?)? hour)|(\d+)\s*min\w*|(1|an|one)\s*h(?:ou)?r?)\s*(?:for\s*)?(?:lunch|break)/.exec(s)){rest=m[1]?.5:m[2]?m[2]/60:1;spans.push([m.index,m[0].length,'h']);cut(m.index,m[0].length)}
+  const put=(x,h)=>{H.push({i:x.index,h});spans.push([x.index,x[0].length,'h']);cut(x.index,x[0].length)};
+  while(m=/\b(\d{1,2})(?::(\d\d))?\s*(am|pm)?\s*(?:-|to|until|till)\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)?(?!\s*(?:h|\d))/.exec(s)){
+    const t=(h,mi,p)=>(p?h%12+(p=='pm'?12:0):+h)+(mi||0)/60;let a=t(m[1],m[2],m[3]),b=t(m[4],m[5],m[6]);if(b<=a&&!m[6])b+=12;if(a>24||b>24||b<=a){why=why||'unsure'}
+    put(m,b-a-rest);rest=0}
+  for(const [re,fn] of [[/\b(\d+)\s*h\s*([0-5]\d)\b/,x=>+x[1]+x[2]/60],[/\b(\d+)\s*(?:and a half|1\/2)\s*(?:hours?|hrs?|h)\b/,x=>+x[1]+.5],[/(?<![\d.])(\d+(?:\.\d+)?|\.\d+)\s*(?:hours?|hrs?|h)\b(?:\s*(\d+)\s*min\w*)?/,x=>+x[1]+(x[2]||0)/60],[/\b(\d+)\s*min\w*/,x=>x[1]/60]])while(m=re.exec(s))put(m,fn(m));
+  if(rest&&H.length==1)H[0].h-=rest;else if(rest)why=why||'unsure';
+  H.sort((a,b)=>a.i-b.i);
+  return{H:H.map(x=>Math.round(x.h*100)/100),J:[...new Set(J.map(x=>x.id))],why,day:/\byesterday\b/.test(s)?PREV:DAY,spans}}
+function judge(r,who){
+  const t=r.H.reduce((a,b)=>a+b,0);
+  if(r.why=='unsure')return'unsure';if(!r.H.length&&!r.J.length)return'both';if(!r.H.length)return'hours';if(!r.J.length||r.why=='job')return'job';
+  if(r.H.length!=r.J.length)return'split';
+  if(r.H.some(h=>!(h>0))||t>16)return'big';
+  if(log.filter(l=>l.who==who&&l.day==r.day).reduce((a,l)=>a+l.h,0)+t>16)return'day';return''}
+const nm=id=>JOBS.find(j=>j.id==id).name;
+function question(k,who,r){const j=r.J.length==1?' on '+nm(r.J[0]):'';return{both:`${who}, which job were you on, and how many hours?`,hours:`${who}, how many hours${j}?`,job:`${who}, which job was that for?`,unsure:`${who}, what were the exact hours${j}?`,split:`${who}, how many hours on each job?`,big:`${who}, that doesn't look like one day. What were the hours${j}?`,day:`${who}, that makes more than 16 hours in one day. What should it be?`,dup:`${who} sent this exact text twice. Count it again?`}[k]}
+function add(who,r){const made=r.J.map((id,i)=>({day:r.day,who,id,h:r.H[i],k:++uid}));log.push(...made);return made}
+function take(who,text){
+  const r=scan(text),key=who+'|'+text.trim().toLowerCase();let k=judge(r,who);
+  if(!k||k=='day')if(seen.has(key))k='dup';seen.add(key);
+  let line;if(k){asks.push({who,text,r,k,n:++uid});line='Not added yet. '+question(k,who,r)}else line='Added '+add(who,r).map(x=>`${f(x.h)} h to ${nm(x.id)}`).join(' and ')+'.';
+  show(who,text,r,line,!!k);draw();return k}
+let seen;
+function show(who,text,r,line,ask){$('#who').textContent='Text from '+who;let h='',at=0;const sp=(r?r.spans:[]).sort((a,b)=>a[0]-b[0]);for(const[i,n,c]of sp){if(i<at)continue;h+=esc(text.slice(at,i))+`<mark class="${c}">${esc(text.slice(i,i+n))}</mark>`;at=i+n}$('#bub').innerHTML=h+esc(text.slice(at));$('#out').textContent=line||'';$('#out').className='out'+(ask?' ask':'')}
+const ticks=w=>{let o='';for(let i=1;i<MAX;i++){const x=i/MAX*1000,b=i%10==0;if(!b&&i%2)continue;o+=`<path d="M${x} 0v${b?38:i%10==0?16:9}" stroke="#1d3557" stroke-width="${b?1.6:1}" vector-effect="non-scaling-stroke"/>`}return o};
+function build(){$('#jobs').innerHTML=JOBS.map(j=>`<div class="job" id="j${j.id}"><div><h2>${j.name}</h2><small>Bid ${j.bid} hours</small></div><div class="track"><div class="case">${j.id}</div><div class="rail"><div class="blade"><svg viewBox="0 0 1000 38" preserveAspectRatio="none">${ticks()}</svg><div class="nums"></div><div class="over"></div></div><div class="hook"></div><div class="bid${j.bid/MAX>.7?' l':''}" style="left:${j.bid/MAX*100}%">Bid</div></div></div><div class="res"><div class="num"></div><small></small></div></div>`).join('')}
+function size(){document.querySelectorAll('.rail').forEach((r,i)=>{const w=r.clientWidth,st=w<420?20:10;r.querySelector('svg').style.width=w+'px';r.querySelector('.nums').innerHTML=Array.from({length:Math.floor((MAX-1)/st)},(_,k)=>`<span data-v="${(k+1)*st}" style="position:absolute;top:13px;left:${(k+1)*st/MAX*w-25}px;width:22px;text-align:right;font:700 16px/1.2 'Barlow Semi Condensed'">${(k+1)*st}</span>`).join('')})}
+function draw(){
+  for(const j of JOBS){const u=used(j.id),e=$('#j'+j.id),p=Math.min(u,MAX)/MAX*100,w=e.querySelector('.rail').clientWidth;
+    e.querySelector('.blade').style.width=p+'%';e.querySelector('.hook').style.left=p+'%';e.querySelectorAll('[data-v]').forEach(n=>n.hidden=+n.dataset.v>u);const ov=e.querySelector('.over');ov.style.cssText=`left:${j.bid/MAX*w}px;right:auto;width:${w}px`;
+    const d=j.bid-u;e.className='job'+(d<0?' bad':u/j.bid>=.85?' warn':'');e.querySelector('.num').textContent=f(u)+' h';e.querySelector('.res small').textContent=d<0?f(-d)+' over the bid':d==0?'Bid all used':f(d)+' left'}
+  $('#asks').innerHTML=asks.length?asks.map(a=>`<div class="q1"><p>“${esc(a.text)}”</p><p class="say">${esc(question(a.k,a.who,a.r))}</p>${a.k=='dup'?`<div class="row"><button class="b" data-drop="${a.n}">No, it's a repeat</button><button class="b q" data-count="${a.n}">Yes, count it</button></div>`:`<form data-n="${a.n}"><input aria-label="Answer for ${esc(a.who)}" placeholder="${{hours:'6h',unsure:'6h',big:'6h',day:'6h',job:'harbour gate',both:'6h oak'}[a.k]||'3h oak, 5h school'}" autocomplete="off"><button class="b">Answer</button></form>`}</div>`).join(''):'<p class="none">Nothing waiting. Texts with a missing or unclear part land here.</p>';
+  $('#log').innerHTML=log.slice().reverse().map(l=>`<tr><td>${l.day}</td><td>${l.who}</td><td>${l.id} ${nm(l.id)}</td><td class="r">${f(l.h)}</td></tr>`).join('')||'<tr><td colspan="4">No texts read yet. The tapes start with earlier hours.</td></tr>';
+  const left=TEXTS.length-pos;$('#next').textContent=!left?'All texts read':pos?'Read the next text':'Read this text';$('#next').disabled=$('#all').disabled=!left}
+const used=id=>JOBS.find(j=>j.id==id).start+log.filter(l=>l.id==id).reduce((a,l)=>a+l.h,0);
+function step(){if(pos<TEXTS.length)take(...TEXTS[pos++]),draw()}
+function answer(n,text){const a=asks.find(x=>x.n==n);if(!a||!text.trim())return;const r=scan(text),m={H:r.H.length?r.H:a.r.why=='unsure'||['big','day'].includes(a.k)?[]:a.r.H,J:r.J.length?r.J:a.r.J,why:r.why,day:a.r.day,spans:r.spans},k=judge(m,a.who);
+  if(k){a.r=m;a.k=k;show(a.who,text,r,'Still not clear. '+question(k,a.who,m),true)}else{asks=asks.filter(x=>x!=a);show(a.who,text,r,'Added '+add(a.who,m).map(x=>`${f(x.h)} h to ${nm(x.id)}`).join(' and ')+'.')}draw()}
+function csv(){return['Day,Who,Job number,Job,Hours',...log.map(l=>[l.day,l.who,l.id,nm(l.id),f(l.h)].join(','))].join('\r\n')}
+function reset(){log=[];asks=[];pos=0;uid=0;seen=new Set;show(...TEXTS[0]);draw()}
+$('#next').onclick=step;$('#all').onclick=()=>{while(pos<TEXTS.length)step()};$('#again').onclick=reset;
+$('#mine').onsubmit=e=>{e.preventDefault();const t=$('#txt').value.trim();if(!t)return;take($('#from').value,t);$('#txt').value='';$('.phone').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('#asks').onsubmit=e=>{e.preventDefault();answer(+e.target.dataset.n,e.target.querySelector('input').value)};
+$('#asks').onclick=e=>{const d=e.target.dataset;if(d.drop)asks=asks.filter(a=>a.n!=d.drop);else if(d.count){const a=asks.find(x=>x.n==d.count),k=judge(a.r,a.who);if(k)a.k=k;else{add(a.who,a.r);asks=asks.filter(x=>x!=a)}}else return;draw()};
+$('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv()],{type:'text/csv'}));a.download='job-hours.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+$('#from').innerHTML=CREW.map(c=>`<option>${c}</option>`).join('');build();size();reset();addEventListener('resize',()=>{size();draw()});
+</script></body></html>
